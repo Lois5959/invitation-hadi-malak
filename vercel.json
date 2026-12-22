@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "echo no-dependencies",
-  "buildCommand": "npm test && sh scripts/gen-config.sh && rm -rf _site && mkdir _site && cp -r index.html config.js js audio media img _site/",
+  "buildCommand": "npm test && sh scripts/gen-config.sh && rm -rf _site && mkdir _site && cp -r index.html favicon.ico config.js js audio media img _site/",
   "outputDirectory": "_site"
 }

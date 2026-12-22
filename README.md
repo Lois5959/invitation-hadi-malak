@@ -28,6 +28,7 @@ C'est gratuit, les invités ne créent aucun compte, et les serveurs Google sont
 
 ```
 index.html               la page (textes FR/AR, animations, compte à rebours, formulaire)
+favicon.ico, img/favicon-32.png, img/apple-touch-icon.png   icônes (onglet, écran d'accueil iPhone)
 js/rsvp.js               validation + envoi des réponses vers le script Google
 apps-script/Code.gs      le script Google : feuille + e-mail (à coller dans Apps Script)
 apps-script/appsscript.json  manifeste (fuseau Africa/Abidjan), utile si tu passes par clasp
