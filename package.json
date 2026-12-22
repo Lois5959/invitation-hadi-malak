@@ -1,0 +1,12 @@
+{
+  "name": "invitation-hadi-malak",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Digital wedding invitation (EN/AR) with countdown and RSVP by e-mail",
+  "scripts": {
+    "test": "node --test",
+    "config": "sh scripts/gen-config.sh",
+    "start": "python3 -m http.server 8080"
+  },
+  "engines": { "node": ">=20" }
+}
