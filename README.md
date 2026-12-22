@@ -32,9 +32,10 @@ js/rsvp.js               validation + envoi des réponses vers le script Google
 apps-script/Code.gs      le script Google : feuille + e-mail (à coller dans Apps Script)
 apps-script/appsscript.json  manifeste (fuseau Africa/Abidjan), utile si tu passes par clasp
 config.js                généré au déploiement, jamais commité (contient l'URL du script)
-scripts/gen-config.sh    génère config.js depuis .env (local) ou le secret GitHub (CI)
+scripts/gen-config.sh    génère config.js depuis .env (local) ou la variable d'environnement Vercel
 tests/                   tests unitaires de la page et du script Google (node:test, aucune dépendance)
-.github/workflows/       CI/CD : tests puis déploiement GitHub Pages
+.github/workflows/       CI : tests à chaque push
+vercel.json              build Vercel : tests, config.js, publication du dossier _site/
 audio/ media/ img/       sons, film d'ouverture, illustrations
 ```
 
@@ -76,18 +77,26 @@ en quelques secondes. Supprime ensuite la ligne de test dans la feuille.
 > Sans `config.js`, la page tourne en **mode maquette** : le formulaire affiche le remerciement
 > mais n'envoie rien. C'est le cas de l'aperçu sur claude.ai.
 
-## 3. Déployer sur GitHub Pages (gratuit)
+## 3. Déployer sur Vercel
 
-1. Crée un dépôt GitHub **public** (obligatoire pour Pages sur un compte gratuit) et pousse ce dossier sur `main`.
-2. **Settings → Secrets and variables → Actions → New repository secret**
-   nom `RSVP_ENDPOINT`, valeur : l'URL `/exec` du script.
-3. **Settings → Pages → Build and deployment → Source : GitHub Actions**.
-4. Onglet **Actions** → relance le workflow (**Re-run all jobs**) s'il a échoué avant les réglages.
-5. L'adresse du site s'affiche dans l'étape « deploy » : `https://<ton-compte>.github.io/<depot>/`.
+Le dépôt contient `vercel.json` : Vercel lance les tests, génère `config.js` depuis la variable d'environnement,
+puis ne publie que les fichiers du site (`_site/`). Un test qui échoue bloque la mise en ligne.
+
+1. Sur https://vercel.com, connecte-toi **avec GitHub**.
+2. **Add New… → Project**, puis **Import** du dépôt `invitation-hadi-malak`.
+3. Laisse **Framework Preset : Other** (les commandes viennent de `vercel.json`).
+4. **Environment Variables** : nom `RSVP_ENDPOINT`, valeur = l'URL `/exec` du script Google.
+5. **Deploy**. L'adresse s'affiche à la fin, par exemple `https://invitation-hadi-malak.vercel.app`.
+
+Chaque `git push` sur `main` redéploie automatiquement. GitHub Actions (`.github/workflows/tests.yml`)
+relance aussi les tests à chaque push.
 
 Liens à envoyer aux invités :
-- français : `https://<ton-compte>.github.io/<depot>/`
-- arabe : `https://<ton-compte>.github.io/<depot>/#ar`
+- français : `https://<ton-projet>.vercel.app/`
+- arabe : `https://<ton-projet>.vercel.app/#ar`
+
+> Si tu changes l'URL du script Google : Vercel → Settings → Environment Variables → modifier `RSVP_ENDPOINT`,
+> puis **Deployments → ⋯ → Redeploy**.
 
 ## Modifier le contenu
 
@@ -105,8 +114,8 @@ Liens à envoyer aux invités :
   la comparaison porte sur les 7 derniers chiffres pour reconnaître un même numéro écrit de plusieurs façons.
 - **Accès minimal** : `@OnlyCurrentDoc` limite le script à sa propre feuille.
 - **Validation des deux côtés** : la page contrôle la saisie, le script la re-contrôle (on ne fait jamais confiance au navigateur).
-- **URL hors du dépôt** : injectée par la CI depuis un secret GitHub, pas dans l'historique Git.
-- **Tests en CI** : le déploiement est bloqué si un test échoue.
+- **URL hors du dépôt** : injectée au build depuis une variable d'environnement Vercel, pas dans l'historique Git.
+- **Tests avant chaque mise en ligne** : le build Vercel échoue si un test échoue ; GitHub Actions les relance à chaque push.
 
 ## Risques et points d'attention
 
@@ -114,14 +123,15 @@ Liens à envoyer aux invités :
   Ne partage la feuille qu'avec les mariés et supprime-la après le mariage. Le formulaire prévient les invités.
 - **URL publique** : l'adresse du script est visible dans la page. Quelqu'un pourrait l'utiliser pour envoyer de fausses réponses.
   Garde-fous en place : champ piège anti-robots, contrôle des champs, limite de 60 réponses par heure, formules Excel neutralisées.
-  En cas d'abus : nouveau déploiement → nouvelle URL → mets à jour le secret.
+  En cas d’abus : nouveau déploiement → nouvelle URL → mets à jour la variable `RSVP_ENDPOINT` sur Vercel.
 - **Quota Gmail** : un compte Gmail gratuit peut envoyer 100 mails par jour avec Apps Script. Au-delà, les réponses restent
   enregistrées dans la feuille, seul le mail manque.
-- **Dépôt public** : sur GitHub gratuit, le code et les images sont lisibles par tous. La page publiée l'est de toute façon
-  pour qui a le lien.
+- **Offre Vercel** : l'offre gratuite Hobby est réservée à un usage personnel et non commercial. Si ce site est une prestation
+  payée pour un client, Vercel demande l'offre Pro (20 $/mois). Pour un usage familial, Hobby convient.
+- **Dépôt** : avec Vercel, le dépôt GitHub peut rester **privé**.
 - **Musique** : vérifie les droits de diffusion des sons avant l'envoi.
-- **Maintenance** : si GitHub annonce la fin d'une version d'action (`actions/checkout@v4`, etc.), monte la version dans `deploy.yml`.
+- **Maintenance** : si GitHub annonce la fin d'une version d'action (`actions/checkout@v4`, etc.), monte la version dans `tests.yml`.
 
 ## Coût
 
-0 € : GitHub Pages (dépôt public) + Google Apps Script (compte Google gratuit).
+0 € pour un usage personnel : Vercel Hobby + Google Apps Script (compte Google gratuit).
