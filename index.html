@@ -42,6 +42,7 @@ button{font:inherit;color:inherit}
 .lang #b-ar{font:400 16px/40px 'Amiri',serif}
 .lang i{font:300 15px/40px system-ui,sans-serif;color:#b7b195;font-style:normal}
 .gone .lang,.lang.off{opacity:0;visibility:hidden;pointer-events:none}
+.wide .lang{top:24px;right:28px}
 
 /* sound */
 .snd{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:45;width:44px;height:44px;border-radius:50%;border:0;background:rgba(85,88,31,.82);color:#f3eed9;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 16px -8px rgba(40,40,10,.6)}
@@ -68,6 +69,9 @@ button{font:inherit;color:inherit}
 <style>
 .closed{position:fixed;inset:0;z-index:50;overflow:hidden;background:#38360f;container-type:size;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .closed[hidden]{display:none}
+/* computer / tablet held sideways: the whole envelope, large, on the cream table (the close-up is made for phones) */
+.wide .closed{background:transparent}
+.wide .cbox{display:none}
 .cbox{position:absolute;left:50%;top:50%;width:56.25cqh;height:100cqh;box-shadow:0 0 60px 30px #38360f;transform:translate(-50%,-50%);container-type:inline-size;
   background:url(media/closed.jpg) center/100% 100% no-repeat}
 .ct{position:absolute;left:50%;transform:translate(-50%,-50%);margin:0;white-space:nowrap;text-align:center;color:#ddd5b3;text-shadow:0 1px 2px rgba(20,20,4,.45);pointer-events:none}
@@ -92,12 +96,12 @@ button{font:inherit;color:inherit}
 <!-- ============ PART 2 : OPENING FILM + VERSE (sound 1, looping) ============ -->
 <style>
 #hero{position:relative;z-index:2;min-height:100svh;display:grid;place-items:center;overflow:hidden}
-.stage{--sw:min(100vw,480px,calc(100svh * .5625));position:relative;width:var(--sw);aspect-ratio:576/1024;overflow:hidden;container-type:inline-size;
-  -webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)}
-@media (min-width:520px){.stage{-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent),linear-gradient(to right,transparent,#000 8%,#000 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent),linear-gradient(to right,transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}}
-.zoom{position:absolute;inset:0;transform-origin:51.4% 63.6%;transform:scale(2.85)}
+.stage{--sw:min(100vw,480px,calc(100svh * .5625));position:relative;width:var(--sw);aspect-ratio:576/1024;container-type:inline-size}
+@media (min-width:700px){.stage{--sw:min(100vw,600px,calc(100svh * .5625))}}
+.zoom{position:absolute;inset:0;transform-origin:var(--ox,51.4%) var(--oy,63.6%);transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--z0,2.85))}
 .opened .zoom{transform:none;transition:transform 1.15s cubic-bezier(0,0,.5,1)}
-.zoom video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent)}
+.zoom video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;--mx:5%;-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent),linear-gradient(to right,transparent,#000 var(--mx),#000 calc(100% - var(--mx)),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent),linear-gradient(to right,transparent,#000 var(--mx),#000 calc(100% - var(--mx)),transparent);mask-composite:intersect}
+@media (min-width:520px){.zoom video{--mx:9%}}
 .still{position:absolute;left:21.19%;top:46.94%;width:61.14%;height:27.61%;object-fit:fill;
   -webkit-mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 5%,#000 96%,transparent);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 5%,#000 96%,transparent);mask-composite:intersect;transition:opacity .45s ease .25s}
@@ -723,6 +727,23 @@ function openEnv(){
   stage.classList.add('opened');
   setTimeout(startFilm,reduced?0:ZOOM_MS);
 }
+/* wide screens: show the whole envelope, filling the height, instead of the phone close-up */
+const still=$('.still');
+function fit(){
+  if(opened) return;
+  const wide=innerWidth>=700&&innerWidth/innerHeight>.75;
+  root.classList.toggle('wide',wide);
+  const z=$('.zoom').style;
+  if(!wide){['--z0','--tx','--ty','--ox','--oy'].forEach(k=>z.removeProperty(k));return}
+  if((devicePixelRatio||1)>1.2&&!still.dataset.hd){still.dataset.hd=1;still.src='media/envelope-2x.jpg'}
+  const r=stage.getBoundingClientRect(),ew=.6114*r.width,eh=.2761*r.height;
+  const k=Math.min(innerHeight*.94/eh,innerWidth*.9/ew);
+  z.setProperty('--z0',k.toFixed(3));
+  z.setProperty('--ox','51.76%');z.setProperty('--oy','60.75%');           /* centre of the envelope */
+  z.setProperty('--tx',(innerWidth/2-(r.left+.5176*r.width)).toFixed(1)+'px');
+  z.setProperty('--ty',(innerHeight/2-(r.top+.6075*r.height)).toFixed(1)+'px');
+}
+fit(); addEventListener('resize',fit);
 closed.addEventListener('click',openEnv);
 closed.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openEnv()}});
 vid.addEventListener('timeupdate',()=>{if(vid.currentTime>=CAPTION_AT) cap.classList.add('show')});
