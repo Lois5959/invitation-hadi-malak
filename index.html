@@ -108,6 +108,14 @@ button{font:inherit;color:inherit}
   -webkit-mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 5%,#000 96%,transparent);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 5%,#000 96%,transparent);mask-composite:intersect;transition:opacity .45s ease .25s}
 .film .still{opacity:0}
+/* large screens: the whole envelope (the photo is cut at its sides), sharp, laid exactly over the film's first frame */
+.still-hd{display:none}
+.wide .still{display:none}
+.wide .still-hd{display:block;position:absolute;left:17.465%;top:48.242%;width:68.125%;height:25.605%;opacity:0;transition:opacity .45s ease .25s}
+.wide .still-hd.ok{opacity:1;box-shadow:0 1px 1.5px rgba(30,28,8,.35),0 4px 10px rgba(30,28,8,.26)}
+.film .still-hd.ok{opacity:0}
+.wide .zoom video{transition:opacity .45s ease .25s}
+.wide.hdok .stage:not(.film) .zoom video{opacity:0}   /* the film's first frame is softer: shown only once it plays */
 .et{position:absolute;left:51.75%;transform:translate(-50%,-50%);white-space:nowrap;margin:0;color:#e2dabb;text-align:center;pointer-events:none;transition:opacity .6s ease .1s;text-shadow:0 1px 0 rgba(30,32,10,.25)}
 .t1{top:52.75%;font:500 1.55cqw/1 var(--eb);font-variant:small-caps;letter-spacing:.12em}
 .t2{top:55.25%;font:400 4.75cqw/1.3 var(--script)}
@@ -131,7 +139,7 @@ button{font:inherit;color:inherit}
   <div class="stage" id="stage">
     <div class="zoom">
       <video id="vid" src="media/opening.mp4" poster="media/poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
-      <img class="still" src="media/envelope.jpg" alt="">
+      <img class="still" src="media/envelope.jpg" alt=""><img class="still-hd" id="still-hd" alt="">
       <p class="et t1" data-i18n="from">Une Lettre de</p>
       <p class="et t2" data-i18n-html="names">Hadi <b>&amp;</b> Malak</p>
       <p class="et t3" data-i18n="open">Ouvre l’Invitation</p>
@@ -730,20 +738,20 @@ function openEnv(){
   setTimeout(startFilm,reduced?0:ZOOM_MS);
 }
 /* wide screens: show the whole envelope, filling the height, instead of the phone close-up */
-const still=$('.still');
+const stillHd=$('#still-hd');
 function fit(){
   if(opened) return;
   const wide=innerWidth>=700&&innerWidth/innerHeight>.75;
   root.classList.toggle('wide',wide);
   const z=$('.zoom').style;
   if(!wide){['--z0','--tx','--ty','--ox','--oy'].forEach(k=>z.removeProperty(k));return}
-  if((devicePixelRatio||1)>1.2&&!still.dataset.hd){still.dataset.hd=1;still.src='media/envelope-2x.jpg'}
-  const r=stage.getBoundingClientRect(),ew=.6114*r.width,eh=.2761*r.height;
-  const k=Math.min(innerHeight*.94/eh,innerWidth*.9/ew);
+  if(!stillHd.src){stillHd.onload=()=>{stillHd.classList.add('ok');root.classList.add('hdok')};stillHd.src='media/envelope-hd.webp'}
+  const r=stage.getBoundingClientRect(),ew=.68125*r.width,eh=.25605*r.height;
+  const k=Math.min(innerHeight*.84/eh,innerWidth*.88/ew,1080/ew);   /* at most 1080 px wide: the photo has no more detail than that */
   z.setProperty('--z0',k.toFixed(3));
-  z.setProperty('--ox','51.76%');z.setProperty('--oy','60.75%');           /* centre of the envelope */
-  z.setProperty('--tx',(innerWidth/2-(r.left+.5176*r.width)).toFixed(1)+'px');
-  z.setProperty('--ty',(innerHeight/2-(r.top+.6075*r.height)).toFixed(1)+'px');
+  z.setProperty('--ox','51.528%');z.setProperty('--oy','61.045%');           /* centre of the envelope */
+  z.setProperty('--tx',(innerWidth/2-(r.left+.51528*r.width)).toFixed(1)+'px');
+  z.setProperty('--ty',(innerHeight/2-(r.top+.61045*r.height)).toFixed(1)+'px');
 }
 fit(); addEventListener('resize',fit);
 closed.addEventListener('click',openEnv);
