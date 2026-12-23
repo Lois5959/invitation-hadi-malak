@@ -35,14 +35,16 @@ button{font:inherit;color:inherit}
 
 /* language pill: only on the closed envelope, like the original */
 .lang{position:fixed;top:max(calc(env(safe-area-inset-top,0px) + 10px),14svh);right:max(4vw,env(safe-area-inset-right,0px));z-index:60;display:flex;align-items:center;direction:ltr;height:40px;padding:0 6px;border-radius:99px;
-  background:rgba(243,239,221,.94);border:1px solid rgba(255,255,255,.65);box-shadow:0 4px 14px -6px rgba(20,20,5,.5);transition:opacity .6s,visibility .6s}
+  background:rgba(243,239,221,.94);border:1px solid rgba(255,255,255,.65);box-shadow:0 4px 14px -6px rgba(20,20,5,.5);transform-origin:top right;transition:top .7s ease,right .7s ease,transform .7s ease,background .7s}
 .lang button{border:0;background:none;cursor:pointer;height:40px;min-width:44px;padding:0 8px;color:#a49d7d}
 .lang button[aria-pressed=true]{color:#24231a}
 .lang #b-fr{font:600 13px/40px system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.02em}
 .lang #b-ar{font:400 16px/40px 'Amiri',serif}
 .lang i{font:300 15px/40px system-ui,sans-serif;color:#b7b195;font-style:normal}
-.gone .lang,.lang.off{opacity:0;visibility:hidden;pointer-events:none}
 .wide .lang{top:24px;right:28px}
+/* once the envelope is open the pill stays, smaller, in the top corner */
+.lang.off{top:max(10px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));transform:scale(.86);background:rgba(243,239,221,.86)}
+@media (min-width:700px){.lang.off{top:18px;right:22px}}
 
 /* sound */
 .snd{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:45;width:44px;height:44px;border-radius:50%;border:0;background:rgba(85,88,31,.82);color:#f3eed9;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 16px -8px rgba(40,40,10,.6)}

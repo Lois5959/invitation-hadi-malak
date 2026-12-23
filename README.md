@@ -113,8 +113,8 @@ Liens à envoyer aux invités :
 - Textes français : directement dans `index.html`. Textes arabes : objet `AR` dans le script de `index.html`.
 - Rythme des animations : fonctions `runTyping()` (faire-part), `onView(prog…)` (ruban et rouleau),
   `onView($('#menu')…)` (tissu, serveur, icônes) ; les durées sont en millisecondes dans `wait(…)`.
-- Choix de la langue : la pastille FR / العربية n'est visible que sur l'enveloppe fermée, comme dans la vidéo.
-  Le lien `…/#ar` ouvre directement la version arabe.
+- Choix de la langue : la pastille FR / العربية est sur l'enveloppe fermée, puis reste en petit dans le coin
+  pendant toute la visite. Le choix est mémorisé sur le téléphone. Le lien `…/#ar` ouvre directement la version arabe.
 - Date du compte à rebours : `EVENT_UTC` (16/01/2027 15h30, heure de Côte d'Ivoire = UTC).
 - Lien agenda : fonction `calHref()`. Lien Maps : attribut `href` de `#maps` (remplace-le par l'épingle exacte du lieu).
 
