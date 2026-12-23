@@ -1,8 +1,17 @@
 # Invitation digitale – Hadi & Malak
 
 Invitation de mariage animée, en français avec une version arabe. Elle se déroule ainsi :
-enveloppe → ouverture et verset (son 1) → flèche → faire-part, cérémonie, programme, dress code,
-information, formulaire de réponse, menu, compte à rebours en direct (son 2).
+enveloppe fermée (sans son) → ouverture et verset (son 1, joué en boucle tant qu'on n'a pas touché la flèche)
+→ flèche → faire-part, cérémonie, programme, dress code, information, formulaire de réponse, menu,
+compte à rebours en direct (son 2).
+
+Les animations reproduisent la vidéo de référence : enveloppe en gros plan qui recule, texte du faire-part
+qui s'écrit lettre par lettre, date du sceau puis mains, enveloppe d'où sort la carte de la cérémonie,
+eau de la fontaine, ruban qui se dénoue et rouleau qui se déroule, rondelle de citron vert qui tombe dans le verre,
+tissu satiné « Menu » qui s'envole, serveur qui apporte le cocktail et la rondelle d'orange, icônes du menu,
+monogramme tracé à la fin, fumée blanche tout le long de la page.
+Polices : Imperial Script (titres manuscrits), EB Garamond (faire-part, programme, menu), Cormorant Garamond
+(information, formulaire, compte à rebours), Amiri et Aref Ruqaa (arabe). Toutes viennent de Google Fonts.
 
 Les réponses au formulaire sont reçues par **Google Apps Script**. Chaque réponse :
 1. est enregistrée dans une **feuille Google** (aucune réponse perdue) ;
@@ -102,6 +111,10 @@ Liens à envoyer aux invités :
 ## Modifier le contenu
 
 - Textes français : directement dans `index.html`. Textes arabes : objet `AR` dans le script de `index.html`.
+- Rythme des animations : fonctions `runTyping()` (faire-part), `onView(prog…)` (ruban et rouleau),
+  `onView($('#menu')…)` (tissu, serveur, icônes) ; les durées sont en millisecondes dans `wait(…)`.
+- Choix de la langue : la pastille FR / العربية n'est visible que sur l'enveloppe fermée, comme dans la vidéo.
+  Le lien `…/#ar` ouvre directement la version arabe.
 - Date du compte à rebours : `EVENT_UTC` (16/01/2027 15h30, heure de Côte d'Ivoire = UTC).
 - Lien agenda : fonction `calHref()`. Lien Maps : attribut `href` de `#maps` (remplace-le par l'épingle exacte du lieu).
 
@@ -117,6 +130,10 @@ Liens à envoyer aux invités :
 - **Validation des deux côtés** : la page contrôle la saisie, le script la re-contrôle (on ne fait jamais confiance au navigateur).
 - **URL hors du dépôt** : injectée au build depuis une variable d'environnement Vercel, pas dans l'historique Git.
 - **Tests avant chaque mise en ligne** : le build Vercel échoue si un test échoue ; GitHub Actions les relance à chaque push.
+- **Animations légères** : CSS (transform, opacity) et petites images WebP ; la fontaine est un petit canvas qui ne
+  tourne que lorsqu'il est à l'écran ; tout s'arrête si le téléphone demande moins d'animations (réglage d'accessibilité).
+- **Sons sur iPhone** : les sons sont « débloqués » au moment où l'invité touche l'enveloppe, seul moment où iOS
+  autorise le son ; la boucle du son 1 est un fichier dédié (`audio/son1-loop.mp3`) pour éviter le blanc du début.
 
 ## Risques et points d'attention
 
