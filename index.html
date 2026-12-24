@@ -74,9 +74,8 @@ button{font:inherit;color:inherit}
 
 <!-- ============ PART 2 : OPENING FILM + VERSE (sound 1, looping) ============ -->
 <style>
-#hero{--gap:0px;position:relative;z-index:2;min-height:100svh;display:grid;place-items:center;overflow:hidden;padding-bottom:var(--gap)}
-@media (max-width:699px){#hero{--gap:calc(64px + env(safe-area-inset-bottom,0px))}}   /* phones: the browser's bottom bar can float over the page; the hanging flowers stay above it */
-.stage{--sw:min(100vw,480px,calc((100svh - var(--gap)) * .5625));position:relative;width:var(--sw);aspect-ratio:576/1024;container-type:inline-size}
+#hero{position:relative;z-index:2;min-height:100svh;display:grid;place-items:center;overflow:hidden}
+.stage{--sw:min(100vw,480px,calc(100svh * .5625));position:relative;width:var(--sw);aspect-ratio:576/1024;container-type:inline-size}
 @media (min-width:700px){.stage{--sw:min(100vw,600px,calc(100svh * .5625))}}
 .zoom{--mx:5%;position:absolute;inset:0;transform-origin:var(--ox,51.4%) var(--oy,63.6%);transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--z0,2.85))}
 .opened .zoom{transform:none;transition:transform 1.15s cubic-bezier(0,0,.5,1)}
@@ -282,9 +281,9 @@ html:not(.js) .rollw{display:none}
 .hl{background:linear-gradient(transparent 52%,var(--hl) 52%,var(--hl) 92%,transparent 92%) no-repeat 0 0/0% 100%;transition:background-size 1.2s ease}
 [dir=rtl] .hl{background-position:100% 0}
 .hl.on,html:not(.js) .hl{background-size:100% 100%}
-.bq{position:absolute;right:0;top:calc(100% - 56px);width:28%;max-width:124px;aspect-ratio:385/783;z-index:2}
+.bq{position:absolute;right:0;top:calc(100% - 56px);width:28%;max-width:124px;aspect-ratio:385/902;z-index:2}
 [dir=rtl] .bq{right:auto;left:0;transform:scaleX(-1)}
-#info-sec{padding-bottom:150px}
+#info-sec{padding-bottom:195px}
 
 /* rsvp */
 .rsvp{--r:0deg;padding:46px 28px 40px}
