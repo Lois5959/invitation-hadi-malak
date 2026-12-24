@@ -9,7 +9,10 @@ Les animations reproduisent la vidéo de référence : enveloppe en gros plan qu
 qui s'écrit lettre par lettre, date du sceau puis mains, enveloppe d'où sort la carte de la cérémonie,
 eau de la fontaine, ruban qui se dénoue et rouleau qui se déroule, rondelle de citron vert qui tombe dans le verre,
 tissu satiné « Menu » qui s'envole, serveur qui apporte le cocktail et la rondelle d'orange, icônes du menu,
-monogramme tracé à la fin, fumée blanche tout le long de la page.
+monogramme tracé à la fin (cadre ovale, puis H, M et arabesque, puis étincelle sur l'étoile), fumée blanche sur tout l'écran.
+Les verres du programme trinquent ; les arums et la traîne de la robe bougent au vent ; les palmiers et l'eau de l'île bougent.
+La fumée et les images qui bougent sont dessinées en WebGL (2D, sans 3D) : si le téléphone ne le permet pas,
+les images restent simplement fixes et la fumée n'apparaît pas.
 Polices : Imperial Script (titres manuscrits), EB Garamond (faire-part, programme, menu), Cormorant Garamond
 (information, formulaire, compte à rebours), Amiri et Aref Ruqaa (arabe). Toutes viennent de Google Fonts.
 

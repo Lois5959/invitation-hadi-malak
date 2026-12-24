@@ -12,8 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+SC:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Imperial+Script&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="media/closed.jpg">
-<link rel="preload" as="image" href="media/envelope.jpg">
+<link rel="preload" as="image" href="media/envelope-hd.webp">
 <script>document.documentElement.classList.add('js')</script>
 <style>
 :root{color-scheme:light;--bg:#f2ebe1;--paper:#fbf8f2;--olive:#55581f;--olive-d:#3f4116;--ink:#2e2d1e;--soft:#5f5e40;--line:#7d7d44;--hl:#ece79c;
@@ -51,14 +50,10 @@ button{font:inherit;color:inherit}
 .snd[hidden]{display:none}.snd svg{width:20px;height:20px}
 .snd .off{display:none}.snd.muted .on{display:none}.snd.muted .off{display:block}
 
-/* smoke drifting along the whole page */
-.smoke{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 2.5s}
+/* smoke drifting over the whole page (drawn by a small WebGL shader, see smokeGL) */
+.smoke{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity 2.5s}
 .smoke.on{opacity:1}
-.smoke img{position:absolute;bottom:-75vh;left:var(--x);width:min(56vw,290px);height:auto;opacity:0;transform-origin:50% 100%;
-  animation:rise var(--d) linear var(--dl) infinite;will-change:transform,opacity}
-@keyframes rise{0%{transform:translate3d(0,0,0) scale(var(--s)) rotate(var(--r0));opacity:0}
-  14%{opacity:var(--o)}55%{opacity:var(--o)}
-  100%{transform:translate3d(var(--dx),-175vh,0) scale(calc(var(--s) * 1.25)) rotate(var(--r1));opacity:0}}
+.smoke canvas{width:100%;height:100%;display:block}
 </style>
 </head>
 <body>
@@ -69,30 +64,12 @@ button{font:inherit;color:inherit}
 
 <!-- ============ PART 1 : THE CLOSED ENVELOPE (no sound) ============ -->
 <style>
-.closed{position:fixed;inset:0;z-index:50;overflow:hidden;background:#38360f;container-type:size;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.closed{position:fixed;inset:0;z-index:50;cursor:pointer;-webkit-tap-highlight-color:transparent;background:transparent}
 .closed[hidden]{display:none}
-/* computer / tablet held sideways: the whole envelope, large, on the cream table (the close-up is made for phones) */
-.wide .closed{background:transparent}
-.wide .cbox{display:none}
-.cbox{position:absolute;left:50%;top:50%;width:56.25cqh;height:100cqh;box-shadow:0 0 60px 30px #38360f;transform:translate(-50%,-50%);container-type:inline-size;
-  background:url(media/closed.jpg) center/100% 100% no-repeat}
-.ct{position:absolute;left:50%;transform:translate(-50%,-50%);margin:0;white-space:nowrap;text-align:center;color:#ddd5b3;text-shadow:0 1px 2px rgba(20,20,4,.45);pointer-events:none}
-.c1{top:25.9%;font:500 4.4cqw/1 var(--eb);font-variant:small-caps;letter-spacing:.12em}
-.c2{top:32.2%;font:400 13.6cqw/1.3 var(--script)}
-.c2 b{font:italic 400 10.5cqw/1 'EB Garamond',Georgia,serif;margin:0 .06em}
-.c3{top:72%;font:500 4.3cqw/1 var(--eb);font-variant:small-caps;letter-spacing:.12em}
-[dir=rtl] .c1{font:400 6cqw/1.2 'Amiri',serif;letter-spacing:0}
-[dir=rtl] .c2{font:700 10.5cqw/1.4 'Aref Ruqaa','Amiri',serif}
-[dir=rtl] .c3{font:400 5.6cqw/1.2 'Amiri',serif;letter-spacing:0}
-.closed.out{animation:out .26s ease-out forwards;pointer-events:none}
-@keyframes out{0%{opacity:1;filter:none}35%{opacity:.75;filter:brightness(2.6) saturate(.2)}100%{opacity:0;filter:brightness(3) saturate(0);visibility:hidden}}
+.closed.out{animation:out .45s ease-out forwards;pointer-events:none}
+@keyframes out{0%{background:rgba(255,252,244,0)}25%{background:rgba(255,252,244,.75)}100%{background:rgba(255,252,244,0);visibility:hidden}}
 </style>
 <div class="closed" id="closed" role="button" tabindex="0" aria-label="Ouvre l’invitation">
-  <div class="cbox">
-    <p class="ct c1" data-i18n="from">Une Lettre de</p>
-    <p class="ct c2" data-i18n-html="names">Hadi <b>&amp;</b> Malak</p>
-    <p class="ct c3" data-i18n="open">Ouvre l’Invitation</p>
-  </div>
 </div>
 
 <!-- ============ PART 2 : OPENING FILM + VERSE (sound 1, looping) ============ -->
@@ -100,22 +77,25 @@ button{font:inherit;color:inherit}
 #hero{position:relative;z-index:2;min-height:100svh;display:grid;place-items:center;overflow:hidden}
 .stage{--sw:min(100vw,480px,calc(100svh * .5625));position:relative;width:var(--sw);aspect-ratio:576/1024;container-type:inline-size}
 @media (min-width:700px){.stage{--sw:min(100vw,600px,calc(100svh * .5625))}}
-.zoom{position:absolute;inset:0;transform-origin:var(--ox,51.4%) var(--oy,63.6%);transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--z0,2.85))}
+.zoom{--mx:5%;position:absolute;inset:0;transform-origin:var(--ox,51.4%) var(--oy,63.6%);transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--z0,2.85))}
 .opened .zoom{transform:none;transition:transform 1.15s cubic-bezier(0,0,.5,1)}
-.zoom video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;--mx:5%;-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent),linear-gradient(to right,transparent,#000 var(--mx),#000 calc(100% - var(--mx)),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent),linear-gradient(to right,transparent,#000 var(--mx),#000 calc(100% - var(--mx)),transparent);mask-composite:intersect}
-@media (min-width:520px){.zoom video{--mx:9%}}
+.zoom video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent),linear-gradient(to right,transparent,#000 var(--mx),#000 calc(100% - var(--mx)),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent),linear-gradient(to right,transparent,#000 var(--mx),#000 calc(100% - var(--mx)),transparent);mask-composite:intersect}
+@media (min-width:520px){.zoom{--mx:9%}}
 .still{position:absolute;left:21.19%;top:46.94%;width:61.14%;height:27.61%;object-fit:fill;
   -webkit-mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 5%,#000 96%,transparent);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 5%,#000 96%,transparent);mask-composite:intersect;transition:opacity .45s ease .25s}
 .film .still{opacity:0}
 /* large screens: the whole envelope (the photo is cut at its sides), sharp, laid exactly over the film's first frame */
-.still-hd{display:none}
-.wide .still{display:none}
-.wide .still-hd{display:block;position:absolute;left:17.465%;top:48.242%;width:68.125%;height:25.605%;opacity:0;transition:opacity .45s ease .25s}
-.wide .still-hd.ok{opacity:1;box-shadow:0 1px 1.5px rgba(30,28,8,.35),0 4px 10px rgba(30,28,8,.26)}
+.hdok .still{display:none}
+.still-hd{display:block;position:absolute;left:17.465%;top:48.242%;width:68.125%;height:25.605%;opacity:0;transition:opacity .45s ease .25s}
+.still-hd.ok{opacity:1;box-shadow:0 1px 1.5px rgba(30,28,8,.35),0 4px 10px rgba(30,28,8,.26)}
 .film .still-hd.ok{opacity:0}
-.wide .zoom video{transition:opacity .45s ease .25s}
-.wide.hdok .stage:not(.film) .zoom video{opacity:0}   /* the film's first frame is softer: shown only once it plays */
+.still-end{position:absolute;left:2.778%;top:11.719%;width:97.222%;height:79.102%;opacity:0;transition:opacity .6s ease;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to right,transparent -2.857%,#000 calc((var(--mx) - 2.778%) * 1.0286),#000 calc(100% - var(--mx) * 1.0286),transparent 100%);
+  mask-image:linear-gradient(to right,transparent -2.857%,#000 calc((var(--mx) - 2.778%) * 1.0286),#000 calc(100% - var(--mx) * 1.0286),transparent 100%)}
+.ended .still-end.ok{opacity:1}
+.zoom video{transition:opacity .45s ease .25s}
+.hdok .stage:not(.film) .zoom video{opacity:0}   /* the film's first frame is softer: shown only once it plays */
 .et{position:absolute;left:51.75%;transform:translate(-50%,-50%);white-space:nowrap;margin:0;color:#e2dabb;text-align:center;pointer-events:none;transition:opacity .6s ease .1s;text-shadow:0 1px 0 rgba(30,32,10,.25)}
 .t1{top:52.75%;font:500 1.55cqw/1 var(--eb);font-variant:small-caps;letter-spacing:.12em}
 .t2{top:55.25%;font:400 4.75cqw/1.3 var(--script)}
@@ -125,9 +105,9 @@ button{font:inherit;color:inherit}
 [dir=rtl] .t2{font:700 3.7cqw/1.4 'Aref Ruqaa','Amiri',serif;top:55.4%}
 [dir=rtl] .t3{font:400 2.1cqw/1 'Amiri',serif;letter-spacing:0}
 .film .et{opacity:0}
-.cap{position:absolute;left:52.6%;top:56.75%;transform:translate(-50%,-50%) rotate(-1.4deg);display:flex;align-items:center;gap:1.4cqw;white-space:nowrap;margin:0;font:italic 500 2.5cqw/1 var(--eb);color:#5f6036;opacity:0;transition:opacity 1.4s}
-[dir=rtl] .cap{font:400 2.6cqw/1.2 'Amiri',serif}
-.cap::before,.cap::after{content:"";width:4.5cqw;border-top:1px solid #9a9a6a}
+.cap{position:absolute;left:53.04%;top:55.75%;transform:translate(-50%,-50%) rotate(-6deg);display:flex;align-items:center;gap:1.1cqw;white-space:nowrap;margin:0;font:italic 500 1.85cqw/1 var(--eb);color:#5f6036;opacity:0;transition:opacity 1.4s}
+[dir=rtl] .cap{font:400 2.05cqw/1.2 'Amiri',serif}
+.cap::before,.cap::after{content:"";width:3.4cqw;border-top:1px solid #9a9a6a}
 .cap.show{opacity:1}
 .next{position:absolute;left:50%;top:84.5%;transform:translate(-50%,0);z-index:5;border:0;background:none;cursor:pointer;color:#34331f;opacity:0;transition:opacity 1s;padding:10px 18px;-webkit-tap-highlight-color:transparent}
 .next[hidden]{display:none}
@@ -139,7 +119,7 @@ button{font:inherit;color:inherit}
   <div class="stage" id="stage">
     <div class="zoom">
       <video id="vid" src="media/opening.mp4" poster="media/poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
-      <img class="still" src="media/envelope.jpg" alt=""><img class="still-hd" id="still-hd" alt="">
+      <img class="still" src="media/envelope.jpg" alt=""><img class="still-hd" id="still-hd" alt=""><img class="still-end" id="still-end" alt="">
       <p class="et t1" data-i18n="from">Une Lettre de</p>
       <p class="et t2" data-i18n-html="names">Hadi <b>&amp;</b> Malak</p>
       <p class="et t3" data-i18n="open">Ouvre l’Invitation</p>
@@ -178,10 +158,12 @@ main{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:10px 18px
 .hon{font:700 22px/1.4 var(--eb);color:var(--olive);margin-bottom:10px}
 .par{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
 .pn{font:italic 400 18px/1.15 var(--eb);white-space:nowrap}
-[dir=rtl] .pn{font-size:17px;line-height:1.5}
+[dir=rtl] .pn{font-size:16px;line-height:1.5;white-space:normal}
 .par .cap2{margin-top:5px;font-size:11.5px;letter-spacing:.2em;color:var(--ink)}
 [dir=rtl] .par .cap2{font-size:17px;font-weight:700;margin-top:0}
 .vr{width:1px;height:46px;background:var(--ink);opacity:.7}
+.js .vr{transform:scaleY(0);transition:transform .7s ease}
+.js .vr.on{transform:none}
 .lead{font:400 15.5px/1.38 var(--eb);margin:24px auto 0;white-space:pre-line}
 [dir=rtl] .lead{font-size:18px;line-height:1.7;white-space:normal}
 .inv .rule{width:52px;border-color:var(--ink);opacity:.7;margin:22px auto}
@@ -196,9 +178,13 @@ main{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:10px 18px
 [dir=rtl] .badge{left:auto;right:-5%}
 .badge>img{width:100%}
 .bdate{position:absolute;left:53%;top:30.5%;transform:translate(-50%,-50%) rotate(7.5deg);margin:0;white-space:nowrap;font:italic 400 11.2cqw/1 'EB Garamond',Georgia,serif;color:#efe9cf;direction:ltr;text-shadow:0 1px 1px rgba(20,20,5,.35)}
-.badge .hands{position:absolute;inset:0;pointer-events:none;clip-path:inset(0 50% 0 50%);opacity:0;transition:clip-path 1.1s ease,opacity .5s}
-.badge .hands.on{clip-path:inset(0 0 0 0);opacity:1}
-html:not(.js) .badge .hands{clip-path:none;opacity:1}
+.badge .hd{position:absolute;inset:0;width:100%;pointer-events:none;opacity:0}
+.js .badge .hd-l{transform:translateX(-3.4%)}
+.js .badge .hd-r{transform:translateX(6.4%)}
+.js .badge .thr{transform:scaleX(1.08)}
+.badge.hands .hd{opacity:1;transform:none;transition:opacity .3s ease,transform 1.35s cubic-bezier(.25,.6,.3,1) .12s}
+.badge.hands .thr{opacity:.95;transition:opacity .5s ease .15s,transform 1.35s cubic-bezier(.25,.6,.3,1) .12s}
+html:not(.js) .badge .hd{opacity:1;transform:none}
 #invite{padding-bottom:120px}
 
 /* ceremony */
@@ -248,14 +234,21 @@ html:not(.js) .badge .hands{clip-path:none;opacity:1}
 [dir=rtl] .steps time{font-size:clamp(12.5px,4.3cqw,15px)}
 [dir=rtl] .steps span{font-size:clamp(12.5px,4.3cqw,15px);line-height:1.6}
 .vase{position:absolute;inset-inline-start:2%;top:16.5%;width:23%}
-.cockw{position:absolute;inset-inline-end:-1cqw;top:-4px;width:25cqw}
-.cock{width:100%}
+.cockw{position:absolute;right:-1cqw;top:-4px;width:25cqw;aspect-ratio:296/335;direction:ltr}
+[dir=rtl] .cockw{right:auto;left:-1cqw}
+.cockw img{position:absolute;top:0;height:100%}
+.coupe{left:0;width:56.08%;transform-origin:30% 99%}
+.hball{left:56.08%;width:43.92%;transform-origin:50% 96%}
+.clinkm{position:absolute;left:42%;top:-15%;width:24%;overflow:visible;opacity:0}
+.cockw.clink .coupe{animation:cpL 1.7s cubic-bezier(.45,0,.3,1)}
+.cockw.clink .hball{animation:cpR 1.7s cubic-bezier(.45,0,.3,1)}
+.cockw.clink .clinkm{animation:clm 1.7s ease-out}
+@keyframes cpL{0%{transform:none}34%{transform:translate(9%,-2%) rotate(10deg)}40%{transform:translate(8%,-2%) rotate(8.5deg)}100%{transform:none}}
+@keyframes cpR{0%{transform:none}34%{transform:translate(-5%,-1%) rotate(-7deg)}40%{transform:translate(-4%,-1%) rotate(-6deg)}100%{transform:none}}
+@keyframes clm{0%,30%{opacity:0;transform:scale(.4)}38%{opacity:1;transform:scale(1)}62%{opacity:1;transform:scale(1.12)}80%{opacity:0;transform:scale(1.2)}100%{opacity:0}}
 .cake{position:absolute;inset-inline-start:2.5%;bottom:3%;width:29%}
 #prog-sec{padding-bottom:110px}
 .sheet{padding-bottom:46%}
-#lime{position:absolute;left:58%;top:14%;width:26%;opacity:0;pointer-events:none}
-#lime.drop{animation:limeDrop 1.05s cubic-bezier(.55,0,.75,.4) forwards}
-@keyframes limeDrop{0%{opacity:0;transform:translateY(-190%) rotate(-50deg)}12%{opacity:1}62%{opacity:1;transform:translateY(0) rotate(12deg)}78%{transform:translateY(-12%) rotate(4deg)}100%{opacity:0;transform:translateY(55%) rotate(0deg) scale(.85)}}
 .rollw{position:absolute;left:-9.5cqw;top:-46cqw;width:157cqw;transform:rotate(-6.7deg);transform-origin:38% 61%;z-index:4;pointer-events:none}
 .rollw img{width:100%}
 .rollw .ribbon{position:absolute;inset:0}
@@ -266,14 +259,15 @@ html:not(.js) .rollw{display:none}
 .js .prog.unrolled .rollw{opacity:0;transition:opacity .35s}
 
 /* dress code (your composition, with French / Arabic labels laid on top) */
-.dcomp{position:relative;aspect-ratio:1190/1330;margin:0 -8px}
-.dcomp>img{width:100%;height:100%;-webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 3%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 3%,#000 94%,transparent);mask-composite:intersect}
-.note{position:absolute;left:1.6%;top:16.6%;width:53.6%;height:46.4%;padding:0 6%;display:grid;place-items:center;transform:rotate(-2deg)}
-.note p{font:italic 400 clamp(16px,4.4vw,21px)/1.4 var(--eb)}
-[dir=rtl] .note p{font-size:clamp(15px,4vw,18px)}
-.plaque{position:absolute;left:23.4%;top:59.1%;width:38%;height:29.5%;display:grid;place-items:center;transform:rotate(-3deg);filter:drop-shadow(0 10px 12px rgba(30,30,10,.4))}
+.dcomp{position:relative;aspect-ratio:1190/1330;margin:0 -8px;container-type:inline-size}
+.dpic{position:absolute;inset:0;-webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 3%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 3%,#000 94%,transparent);mask-composite:intersect}
+.dpic img,.live{position:absolute;inset:0;width:100%;height:100%}
+.note{position:absolute;left:3%;top:30%;width:46%;height:24.5%;padding:0 5%;display:grid;place-items:center;transform:rotate(-8deg);box-shadow:0 1px 1px rgba(70,60,30,.1),0 10px 16px -8px rgba(70,60,30,.35);z-index:2}
+.note p{font:400 clamp(11px,3.35cqw,16px)/1.4 var(--eb)}
+[dir=rtl] .note p{font-size:clamp(12px,3.7cqw,16px);line-height:1.6}
+.plaque{position:absolute;left:20%;top:57%;width:37%;height:23%;display:grid;place-items:center;transform:rotate(-6deg);filter:drop-shadow(0 8px 10px rgba(30,30,10,.38));z-index:3}
 .plaque svg{position:absolute;inset:0;width:100%;height:100%}
-.plaque span{position:relative;font:400 clamp(24px,7vw,34px)/1.05 var(--script);color:#efe9d1;text-align:center;padding:0 8%}
+.plaque span{position:relative;font:400 clamp(22px,7.4cqw,36px)/1.02 var(--script);color:#efe9cb;text-align:center;padding:0 7%}
 [dir=rtl] .plaque span{font:700 clamp(20px,5.6vw,26px)/1.3 var(--script)}
 
 /* information */
@@ -284,9 +278,9 @@ html:not(.js) .rollw{display:none}
 .info p{font:italic 400 18.5px/1.45 var(--cg);margin-top:12px}
 .info p:empty,.rsvp .sub:empty{display:none}
 [dir=rtl] .info p{font-size:18px;line-height:1.85}
-.hl{background:linear-gradient(transparent 52%,var(--hl) 52%,var(--hl) 92%,transparent 92%) no-repeat 0 0/0% 100%;transition:background-size 1.3s ease 1s}
+.hl{background:linear-gradient(transparent 52%,var(--hl) 52%,var(--hl) 92%,transparent 92%) no-repeat 0 0/0% 100%;transition:background-size 1.2s ease}
 [dir=rtl] .hl{background-position:100% 0}
-.info.in .hl,html:not(.js) .hl{background-size:100% 100%}
+.hl.on,html:not(.js) .hl{background-size:100% 100%}
 .bq{position:absolute;right:0;top:calc(100% - 56px);width:28%;max-width:124px;aspect-ratio:385/783;z-index:2}
 [dir=rtl] .bq{right:auto;left:0;transform:scaleX(-1)}
 #info-sec{padding-bottom:150px}
@@ -369,32 +363,51 @@ html:not(.js) .cloth{display:none}
 [dir=rtl] .clock small{font:400 15px 'Amiri',serif;letter-spacing:0}
 .clock .col{font:italic 400 clamp(30px,9vw,44px)/1.2 var(--cg);color:var(--ink)}
 .done{font:400 40px/1.2 var(--script);color:var(--olive);margin:26px 0}.done[hidden]{display:none}
-.island{width:calc(100% + 36px);margin:10px -18px 0;-webkit-mask-image:linear-gradient(transparent,#000 10%,#000 80%,transparent),linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(transparent,#000 10%,#000 80%,transparent),linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
+.islw{position:relative;width:88%;margin:10px auto 0;aspect-ratio:960/600;-webkit-mask-image:linear-gradient(transparent,#000 10%,#000 80%,transparent),linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(transparent,#000 10%,#000 80%,transparent),linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
+.island{position:absolute;inset:0;width:100%;height:100%}
 
 /* closing: "Avec amour" and the monogram drawn on dark olive */
-@property --sweep{syntax:'<angle>';inherits:false;initial-value:0deg}
-.love{position:relative;z-index:2;text-align:center;color:#ebe4c9;padding:170px 20px max(130px,calc(env(safe-area-inset-bottom,0px) + 110px));
-  background:radial-gradient(120% 60% at 30% 70%,rgba(255,255,255,.05),transparent 60%),radial-gradient(90% 50% at 80% 85%,rgba(0,0,0,.18),transparent 60%),linear-gradient(var(--bg),#cfc9a6 12%,#717339 34%,#45471c 60%,#393b16)}
+.love{position:relative;z-index:2;text-align:center;color:#ece3c8;padding:250px 20px max(130px,calc(env(safe-area-inset-bottom,0px) + 110px));
+  background:radial-gradient(70% 30% at 22% 62%,rgba(255,245,210,.045),transparent 70%),radial-gradient(60% 26% at 78% 80%,rgba(0,0,0,.14),transparent 70%),radial-gradient(80% 20% at 60% 50%,rgba(255,240,200,.03),transparent 70%),
+  linear-gradient(var(--bg) 0,#f1e1c8 90px,#e3d5bb 170px,#c9bba0 230px,#ab9d80 270px,#7f7657 320px,#49482a 410px,#353418 590px,#333218)}
 .love .lv1{font:500 18px var(--eb);font-variant:small-caps;letter-spacing:.2em}
-.love .lv2{font:400 58px/1.1 var(--script);margin-top:-2px}
+.love .lv2{font:400 54px/1.05 var(--script);margin-top:0}
 [dir=rtl] .love .lv1:empty{display:none}
 [dir=rtl] .love .lv2{font:700 26px/1.8 'Amiri',serif;max-width:22ch;margin:0 auto}
-.orn{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 34px;color:#d9d1ae}
+.orn{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 30px;color:#e6ddc0}
 .orn::before,.orn::after{content:"";width:70px;border-top:1px solid currentColor}
-.orn svg{width:16px;height:16px}
-.mono,.mono-ar{margin:0 auto}
-.mono{width:min(64vw,260px)}
-.mono-ar{display:none;width:min(42vw,170px)}
+.orn svg{width:15px;height:15px}
+.spark{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;opacity:0}
+.spark::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,250,228,.95) 0,rgba(255,244,205,.5) 18%,rgba(255,240,200,0) 62%)}
+.spark::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0,rgba(255,252,236,.95) 50%,transparent 100%) center/100% 1.5px no-repeat,linear-gradient(transparent 0,rgba(255,252,236,.95) 50%,transparent 100%) center/1.5px 100% no-repeat}
+.love.glint .spark{animation:glint 1s ease-out}
+@keyframes glint{0%{opacity:0;transform:scale(.2) rotate(0)}30%{opacity:1;transform:scale(1) rotate(25deg)}100%{opacity:0;transform:scale(.6) rotate(60deg)}}
+.mono,.mono-ar{position:relative;margin:0 auto}
+.mono{width:min(64vw,260px);aspect-ratio:447/559}
+.mono-ar{display:none;width:min(42vw,170px);aspect-ratio:277/429}
 [dir=rtl] .mono{display:none}[dir=rtl] .mono-ar{display:block}
-.js .love .mono,.js .love .mono-ar{-webkit-mask-image:conic-gradient(from 180deg,#000 var(--sweep),transparent calc(var(--sweep) + 4deg));mask-image:conic-gradient(from 180deg,#000 var(--sweep),transparent calc(var(--sweep) + 4deg))}
-.js .love.in .mono,.js .love.in .mono-ar{animation:sweep 2.6s cubic-bezier(.45,.1,.35,1) .5s forwards}
-@keyframes sweep{to{--sweep:365deg}}
-@supports not (background:paint(x)){}
+.mono>*,.mono-ar>*{position:absolute;inset:0;width:100%;height:100%}
+.mono .rg{fill:none;stroke:#efe6cf;stroke-dasharray:1 1;stroke-dashoffset:1}
+.love.in .mono .rg{stroke-dashoffset:0;transition:stroke-dashoffset 2.3s cubic-bezier(.45,.15,.45,1) .4s}
+.js .love .m-top,.js .love .m-bot{opacity:0;transform:scale(.7)}
+.love.in .m-top{opacity:1;transform:none;transition:opacity .4s ease .88s,transform .5s ease .88s}
+.love.in .m-bot{opacity:1;transform:none;transition:opacity .4s ease 2.8s,transform .5s ease 2.8s}
+.m-top{transform-origin:50% 12%}.m-bot{transform-origin:50% 87%}
+.js .love .m-h{clip-path:inset(0 0 72% 0)}
+.js .love .m-m{clip-path:inset(0 0 56% 0)}
+.js .love .m-s{clip-path:inset(0 85% 0 0)}
+.love.in .m-h{clip-path:inset(0 0 45% 0);transition:clip-path .68s ease-in-out 1.12s}
+.love.in .m-m{clip-path:inset(0 0 30% 0);transition:clip-path .72s ease-in-out 1.48s}
+.love.in .m-s{clip-path:inset(0 14% 0 0);transition:clip-path .55s ease-in-out 2s}
+.love.in.drawn .m-h,.love.in.drawn .m-m,.love.in.drawn .m-s{clip-path:none}
+.js .love .ma{clip-path:inset(0 0 100% 0)}
+.love.in .ma{clip-path:inset(0 0 0 0);transition:clip-path .85s ease-in-out var(--d)}
+html:not(.js) .mono .rg{stroke-dashoffset:0}
 </style>
 <main id="content">
 
   <section class="sec" id="invite" aria-label="Faire-part">
-    <div class="invw" id="invw">
+    <div class="invw" id="invw" data-tyg>
       <div class="card inv" data-frame>
         <p class="hon ty" data-i18n="hon"></p>
         <div class="par">
@@ -408,10 +421,10 @@ de leurs enfants</p>
         <hr class="rule" id="irule">
         <p class="couple"><span class="ty" data-g="5" data-i18n="g">Hadi Koteich</span><b class="ty" data-g="6" data-i18n="amp">&amp;</b><span class="ty" data-g="7" data-i18n="b">Malak Khalil</span></p>
       </div>
-      <div class="badge">
-        <img src="img/badge-blank.webp" alt="">
+      <div class="badge" id="badge">
+        <img src="img/badge2.webp" alt="">
         <p class="bdate ty" data-g="8">16.01.2027</p>
-        <img class="hands" id="hands" src="img/badge-hands.webp" alt="">
+        <img class="hd thr" src="img/thread.webp" alt=""><img class="hd hd-l" src="img/hand-l.webp" alt=""><img class="hd hd-r" src="img/hand-r.webp" alt="">
       </div>
     </div>
   </section>
@@ -452,8 +465,7 @@ de leurs enfants</p>
           <li><time data-i18n="t3">17h00</time><span data-i18n="s3">Entre saveurs et confidences</span></li>
           <li><time data-i18n="t4">18h00</time><span data-i18n="s4">Des souvenirs à chérir</span>
             <div class="cockw">
-              <svg class="lime" id="lime" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#86ad37"/><circle cx="20" cy="20" r="16" fill="#d9ea9b"/><circle cx="20" cy="20" r="14.4" fill="#c4de71"/><g stroke="#eef6cf" stroke-width="1.6"><path d="M20 6v28M6 20h28M10.1 10.1l19.8 19.8M29.9 10.1L10.1 29.9"/></g><circle cx="20" cy="20" r="2.4" fill="#eef6cf"/></svg>
-              <img class="cock" src="img/cocktails.webp" alt="">
+              <img class="coupe" src="img/coupe.webp" alt=""><img class="hball" src="img/highball.webp" alt=""><svg class="clinkm" viewBox="0 0 40 30" fill="none" stroke="#6b6b55" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M11 22 5 13M20 20V8M29 22l6-9"/></svg>
             </div></li>
           <li><time data-i18n="t5">18h30</time><span data-i18n="s5">La douceur du partage</span></li>
           <li><time data-i18n="t6">19h00</time><span data-i18n="s6">Les dernières étreintes</span></li>
@@ -468,23 +480,23 @@ de leurs enfants</p>
 
   <section class="sec" id="dress" aria-label="Code vestimentaire">
     <div class="dcomp rv">
-      <img src="img/dress.jpg" alt="Arums et croquis d’une robe et d’un costume">
+      <div class="dpic"><img id="dress-img" src="img/dress-base.jpg" alt="Arums et croquis d’une robe et d’un costume"></div>
       <div class="card note"><p data-i18n="style">Votre style, vos envies… et votre plus beau sourire !</p></div>
       <div class="plaque">
-        <svg viewBox="0 0 452 392" preserveAspectRatio="none" aria-hidden="true"><path d="M46 0H406A46 46 0 0 0 452 46V346A46 46 0 0 0 406 392H46A46 46 0 0 0 0 346V46A46 46 0 0 0 46 0Z" fill="#575b25"/><path d="M58 14H394A44 44 0 0 0 438 58V334A44 44 0 0 0 394 378H58A44 44 0 0 0 14 334V58A44 44 0 0 0 58 14Z" fill="none" stroke="#e8e2c6" stroke-opacity=".35" stroke-width="2.5"/></svg>
+        <svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path d="M42 10Q200-4 358 10Q358 38 390 42Q404 150 390 258Q358 262 358 290Q200 304 42 290Q42 262 10 258Q-4 150 10 42Q42 38 42 10Z" fill="#4f5320"/><path d="M42 10Q200-4 358 10Q358 38 390 42Q404 150 390 258Q358 262 358 290Q200 304 42 290Q42 262 10 258Q-4 150 10 42Q42 38 42 10Z" fill="none" stroke="#e8e2c6" stroke-opacity=".42" stroke-width="3" transform="translate(200 150) scale(.93 .9) translate(-200 -150)"/></svg>
         <span data-i18n="dress">Code vestimentaire</span>
       </div>
     </div>
   </section>
 
   <section class="sec" id="info-sec" aria-label="Information">
-    <div class="card info rv" data-frame>
+    <div class="card info rv" id="info-card" data-frame data-tyg>
       <h2 data-i18n="info">Information</h2>
       <hr class="rule">
-      <p><span data-i18n="i1a">Pour cette occasion, nous avons souhaité célébrer notre union dans une ambiance chaleureuse, </span><span class="hl" data-i18n="i1h">entre adultes</span><span data-i18n="i1b">.</span></p>
-      <p data-i18n="i2">Nous adressons une douce pensée à vos enfants et vous remercions de tout cœur pour votre compréhension.</p>
-      <p data-i18n="i3"></p>
-      <img class="bq" src="img/bouquet.webp" alt="">
+      <p><span class="ty" data-i18n="i1a">Pour cette occasion, nous avons souhaité célébrer notre union dans une ambiance chaleureuse, </span><span class="hl ty" id="hl" data-i18n="i1h">entre adultes</span><span class="ty" data-i18n="i1b">.</span></p>
+      <p class="ty" data-i18n="i2">Nous adressons une douce pensée à vos enfants et vous remercions de tout cœur pour votre compréhension.</p>
+      <p class="ty" data-i18n="i3"></p>
+      <img class="bq" src="img/bouquet2.webp" alt="">
     </div>
   </section>
 
@@ -546,25 +558,24 @@ de leurs enfants</p>
       <div><b id="cd-s">--</b><small data-i18n="us">Secondes</small></div>
     </div>
     <p class="done" id="done" data-i18n="done" hidden>Le grand jour est arrivé</p>
-    <img class="island" src="img/island.jpg" alt="Île de palmiers sur une eau calme">
+    <div class="islw"><img class="island" id="island" src="img/island.jpg" alt="Île de palmiers sur une eau calme"></div>
   </section>
 </main>
 
 <section class="love" id="love" aria-label="Avec amour">
   <p class="lv1" data-i18n="lv1">Avec</p>
   <p class="lv2" data-i18n="lv2">amour</p>
-  <div class="orn" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0c.6 3 1.6 4.6 3 5.4C9.6 6 8.6 7.2 8 9.6 7.4 7.2 6.4 6 5 5.4 6.4 4.6 7.4 3 8 0zM8 9.6c.4 2.4 1.2 3.4 2.6 4.4-1.4.2-2.2 1-2.6 2-.4-1-1.2-1.8-2.6-2 1.4-1 2.2-2 2.6-4.4zM0 8c2.4-.4 3.6.2 5 1.4C3.6 10 2.4 10.4 0 8zm16 0c-2.4 2.4-3.6 2-5 1.4 1.4-1.2 2.6-1.8 5-1.4z"/></svg></div>
-  <img class="mono" src="img/logo.webp" alt="Monogramme de Hadi et Malak">
-  <img class="mono-ar" src="img/logo-ar.webp" alt="Monogramme de Hadi et Malak">
+  <div class="orn" aria-hidden="true"><i class="spark"></i><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0c.6 3 1.6 4.6 3 5.4C9.6 6 8.6 7.2 8 9.6 7.4 7.2 6.4 6 5 5.4 6.4 4.6 7.4 3 8 0zM8 9.6c.4 2.4 1.2 3.4 2.6 4.4-1.4.2-2.2 1-2.6 2-.4-1-1.2-1.8-2.6-2 1.4-1 2.2-2 2.6-4.4zM0 8c2.4-.4 3.6.2 5 1.4C3.6 10 2.4 10.4 0 8zm16 0c-2.4 2.4-3.6 2-5 1.4 1.4-1.2 2.6-1.8 5-1.4z"/></svg></div>
+  <div class="mono" role="img" aria-label="Monogramme de Hadi et Malak">
+    <svg viewBox="0 0 447 559" aria-hidden="true"><path class="rg" pathLength="1" stroke-width="3.7" d="M223 4.9A216.6 273.6 0 1 1 223 552.1A216.6 273.6 0 1 1 223 4.9"/><path class="rg" pathLength="1" stroke-width="3.1" d="M222.5 17.6A204.5 260.4 0 1 1 222.5 538.4A204.5 260.4 0 1 1 222.5 17.6"/></svg>
+    <img class="m-top" src="img/mono-top.webp" alt=""><img class="m-h" src="img/mono-h.webp" alt=""><img class="m-m" src="img/mono-m.webp" alt=""><img class="m-s" src="img/mono-swash.webp" alt=""><img class="m-bot" src="img/mono-bot.webp" alt="">
+  </div>
+  <div class="mono-ar" role="img" aria-label="Monogramme de Hadi et Malak">
+    <img class="ma" src="img/monoar-a.webp" alt="" style="--d:.4s"><img class="ma" src="img/monoar-b.webp" alt="" style="--d:1.1s"><img class="ma" src="img/monoar-c.webp" alt="" style="--d:1.7s">
+  </div>
 </section>
 
-<div class="smoke" id="smoke" aria-hidden="true">
-  <img src="img/smoke0.webp" alt="" style="--x:-16%;--d:20s;--dl:-3s;--s:1.05;--dx:8vw;--o:.75;--r0:-4deg;--r1:5deg">
-  <img src="img/smoke3.webp" alt="" style="--x:68%;--d:24s;--dl:-11s;--s:1.15;--dx:-7vw;--o:.7;--r0:4deg;--r1:-4deg">
-  <img src="img/smoke2.webp" alt="" style="--x:-8%;--d:26s;--dl:-16s;--s:.95;--dx:10vw;--o:.6;--r0:-2deg;--r1:4deg">
-  <img src="img/smoke4.webp" alt="" style="--x:74%;--d:22s;--dl:-19s;--s:1;--dx:-9vw;--o:.65;--r0:3deg;--r1:-6deg">
-  <img src="img/smoke1.webp" alt="" style="--x:30%;--d:31s;--dl:-7s;--s:.9;--dx:-4vw;--o:.38;--r0:2deg;--r1:-3deg">
-</div>
+<div class="smoke" id="smoke" aria-hidden="true"></div>
 
 <button class="snd" id="snd" type="button" hidden aria-label="Couper le son">
   <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
@@ -645,16 +656,18 @@ function prepType(el){
     el.append(w);
   });
 }
-function prepAll(){ if(!typingStarted&&!reduced) $$('.ty').forEach(prepType) }
+function prepAll(){ if(!reduced) $$('.ty').forEach(e=>{const g=e.closest('[data-tyg]');if(!g||!g.dataset.started) prepType(e)}) }
 function typeEl(el,cps){
   const cs=[...el.querySelectorAll('.c')];
   return new Promise(res=>{let i=0;(function step(){if(i>=cs.length)return res();cs[i++].classList.add('on');setTimeout(step,(lang==='ar'?2.6:1)*(1000/cps)*(.7+Math.random()*.6))})()});
 }
 async function runTyping(){
-  if(typingStarted) return; typingStarted=true;
-  if(reduced){$('#irule').classList.add('on');$('#hands').classList.add('on');return}
+  if(typingStarted) return; typingStarted=true; $('#invw').dataset.started=1;
+  const vr=$('.vr'),bd=$('#badge');
+  if(reduced){$('#irule').classList.add('on');vr.classList.add('on');bd.classList.add('hands');return}
   const g=n=>$$('.ty[data-g="'+n+'"]');
   await wait(1500);
+  vr.classList.add('on');                                         /* the bar comes with the names */
   await Promise.all([...$$('.hon.ty'),...g(1)].map(e=>typeEl(e,13)));
   await Promise.all(g(2).map(e=>typeEl(e,11)));
   await wait(250);
@@ -663,7 +676,17 @@ async function runTyping(){
   for(const n of [5,6,7]){await Promise.all(g(n).map(e=>typeEl(e,16)))}
   await wait(350);
   await Promise.all(g(8).map(e=>typeEl(e,16)));
-  await wait(200); $('#hands').classList.add('on');
+  await wait(250); bd.classList.add('hands');
+}
+/* information: written live, then "entre adultes" is highlighted */
+let infoStarted=false;
+async function runInfo(){
+  if(infoStarted) return; infoStarted=true;
+  const card=$('#info-card'); card.dataset.started=1;
+  if(reduced){$('#hl').classList.add('on');return}
+  await wait(700);
+  for(const e of card.querySelectorAll('.ty')) await typeEl(e,32);
+  await wait(250); $('#hl').classList.add('on');
 }
 
 /* ---------- language ---------- */
@@ -720,11 +743,13 @@ const closed=$('#closed'),stage=$('#stage'),vid=$('#vid'),nx=$('#next'),cap=$('#
 let opened=false,went=false,shown=false;
 function finish(){
   if(shown) return; shown=true;
+  stage.classList.add('ended');
   cap.classList.add('show');
   nx.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>nx.classList.add('show')));
 }
 function startFilm(){
   stage.classList.add('film');
+  stillEnd.onload=()=>stillEnd.classList.add('ok');stillEnd.src='media/opened-hd.webp';
   try{const p=vid.play(); if(p&&p.catch) p.catch(()=>setTimeout(finish,600))}catch(e){setTimeout(finish,600)}
   setTimeout(()=>$('#lang').classList.add('off'),2600);
   setTimeout(finish,15500);   /* safety net if the film cannot play */
@@ -737,17 +762,17 @@ function openEnv(){
   stage.classList.add('opened');
   setTimeout(startFilm,reduced?0:ZOOM_MS);
 }
-/* wide screens: show the whole envelope, filling the height, instead of the phone close-up */
-const stillHd=$('#still-hd');
+/* the closed envelope: the whole envelope, sharp, large in the middle of the screen (phone: wider than the screen, edges top and bottom crisp) */
+const stillHd=$('#still-hd'),stillEnd=$('#still-end');
 function fit(){
   if(opened) return;
   const wide=innerWidth>=700&&innerWidth/innerHeight>.75;
   root.classList.toggle('wide',wide);
   const z=$('.zoom').style;
-  if(!wide){['--z0','--tx','--ty','--ox','--oy'].forEach(k=>z.removeProperty(k));return}
   if(!stillHd.src){stillHd.onload=()=>{stillHd.classList.add('ok');root.classList.add('hdok')};stillHd.src='media/envelope-hd.webp'}
   const r=stage.getBoundingClientRect(),ew=.68125*r.width,eh=.25605*r.height;
-  const k=Math.min(innerHeight*.84/eh,innerWidth*.88/ew,1080/ew);   /* at most 1080 px wide: the photo has no more detail than that */
+  const k=wide?Math.min(innerHeight*.84/eh,innerWidth*.88/ew,1080/ew)   /* at most 1080 px wide: the photo has no more detail than that */
+              :Math.min(innerWidth*1.42/ew,innerHeight*.58/eh);
   z.setProperty('--z0',k.toFixed(3));
   z.setProperty('--ox','51.528%');z.setProperty('--oy','61.045%');           /* centre of the envelope */
   z.setProperty('--tx',(innerWidth/2-(r.left+.51528*r.width)).toFixed(1)+'px');
@@ -786,7 +811,8 @@ function onView(el,thr,fn){
 $$('.rv').forEach(el=>onView(el,.15,e=>e.classList.add('in')));
 onView($('#invw'),.35,e=>{e.classList.add('in');runTyping()});
 onView($('#cw'),.4,e=>e.classList.add('in'));
-onView($('#love'),.45,e=>e.classList.add('in'));
+onView($('#info-card'),.45,()=>runInfo());
+onView($('#love'),.45,e=>{e.classList.add('in');setTimeout(()=>e.classList.add('drawn'),3400);setTimeout(()=>e.classList.add('glint'),3700)});
 new IntersectionObserver(es=>{if(went) smoke.classList.toggle('on',!es[0].isIntersecting)},{threshold:.25}).observe($('#love'));
 
 /* programme: the ribbon unties, then the scroll unrolls */
@@ -801,7 +827,7 @@ onView(prog,.3,async p=>{
   await wait(2700);
   p.classList.add('unroll');
   await wait(1600); p.classList.add('unrolled');
-  onView($('.cockw'),.6,async()=>{await wait(1300);$('#lime').classList.add('drop')});
+  onView($('.cockw'),.6,async c=>{await wait(900);c.classList.add('clink');setTimeout(()=>c.classList.remove('clink'),1800)});
 });
 
 /* menu: the satin cloth blows away, the waiter brings the cocktail, the icons appear */
@@ -816,6 +842,108 @@ onView($('#menu'),.5,async m=>{
 });
 
 /* fountain: water rising and falling over the picture of the venue */
+/* ---------- WebGL: smoke over the whole page, and pictures that move gently (all 2D, no 3D) ---------- */
+const NOISE='float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'
+ +'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}'
+ +'float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}';
+function glSetup(cv,fs,opt){
+  let gl=null; try{gl=cv.getContext('webgl',opt)}catch(e){}
+  if(!gl) return null;
+  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return gl.getShaderParameter(o,gl.COMPILE_STATUS)?o:null};
+  const v=sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}');
+  const f=sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;'+fs);
+  if(!v||!f) return null;
+  const pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) return null;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  return {gl,u:n=>gl.getUniformLocation(pr,n)};
+}
+function loop(fps,draw,active){       /* draws at most `fps` times a second, only while active() and the page is visible */
+  let on=false,last=0;
+  const step=t=>{if(!on)return;requestAnimationFrame(step);if(t-last<1000/fps-2)return;last=t;draw(t/1000)};
+  const check=()=>{const a=active()&&!document.hidden;if(a&&!on){on=true;requestAnimationFrame(step)}else if(!a)on=false};
+  document.addEventListener('visibilitychange',check);
+  return check;
+}
+/* smoke: soft white wisps that rise and fade over the whole screen, a little slower than the page scrolls */
+(function smokeGL(){
+  const box=$('#smoke'); if(reduced){box.remove();return}
+  const cv=document.createElement('canvas'); box.append(cv);
+  const G=glSetup(cv,'uniform vec2 R;uniform float T,S;'+NOISE+`
+  void main(){
+    vec2 uv=vec2(v.x*R.x/R.y,1.-v.y);
+    vec2 p=uv*1.7+vec2(0.,S);
+    float t=T*.04;
+    vec2 q=vec2(fbm(p+vec2(0.,-t)),fbm(p+vec2(5.2,1.3)+vec2(t*.3,-t*.8)));
+    vec2 r=vec2(fbm(p+3.*q+vec2(1.7,9.2)+vec2(0.,-t*1.4)),fbm(p+3.*q+vec2(8.3,2.8)+vec2(0.,-t*1.1)));
+    float f=fbm(p+2.4*r+vec2(0.,-t*1.7));
+    float wisp=smoothstep(.53,.92,f+.18*r.x);
+    float dens=smoothstep(.3,.72,fbm(uv*.5+vec2(t*.2,-t*.5)+vec2(0.,S*.35)));
+    float a=wisp*dens*.5;
+    gl_FragColor=vec4(vec3(a),a);
+  }`,{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
+  if(!G){box.remove();return}
+  const {gl,u}=G,uR=u('R'),uT=u('T'),uS=u('S');
+  const size=()=>{cv.width=Math.ceil(innerWidth/3);cv.height=Math.ceil(innerHeight/3);gl.viewport(0,0,cv.width,cv.height)};
+  size();addEventListener('resize',size);
+  let offAt=0;
+  const check=loop(30,t=>{gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,t);gl.uniform1f(uS,-scrollY/innerHeight*1.0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},
+    ()=>box.classList.contains('on')||performance.now()-offAt<3000);
+  new MutationObserver(()=>{if(!box.classList.contains('on'))offAt=performance.now();check();setTimeout(check,3100)}).observe(box,{attributes:true,attributeFilter:['class']});
+})();
+/* a picture that moves: the photo is drawn by WebGL with a small displacement (the <img> stays underneath for its text and as a fallback) */
+function livePic(img,fs){
+  if(reduced) return;
+  const cv=document.createElement('canvas'); cv.className='live'; cv.setAttribute('aria-hidden','true');
+  const G=glSetup(cv,'uniform sampler2D X;uniform float T,A;'+fs,{alpha:true,premultipliedAlpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
+  if(!G) return;
+  const {gl,u}=G,uT=u('T'),uA=u('A');
+  const start=()=>{
+    const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
+    [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));
+    try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)}catch(e){return}
+    gl.uniform1f(uA,img.naturalWidth/img.naturalHeight);
+    const size=()=>{const d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(img.clientWidth*d);cv.height=Math.round(img.clientHeight*d);gl.viewport(0,0,cv.width,cv.height)};
+    img.after(cv);size();new ResizeObserver(size).observe(img);
+    let seen=false,first=true;
+    const check=loop(30,t=>{gl.uniform1f(uT,t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(first){first=false;img.style.visibility='hidden'}},()=>seen);
+    new IntersectionObserver(es=>{seen=es[0].isIntersecting;check()}).observe(cv);
+  };
+  if(img.complete&&img.naturalWidth) start(); else img.addEventListener('load',start,{once:true});
+}
+/* the island: palm crowns sway, the water ripples and shimmers */
+livePic($('#island'),`void main(){
+  vec2 q=v;
+  float crown=smoothstep(.6,.2,q.y)*smoothstep(.04,.16,q.y);
+  q.x+=(sin(T*1.15+q.x*7.)*.0030+sin(T*2.1+q.x*15.+1.3)*.0013)*crown;
+  q.y+=sin(T*1.7+q.x*11.)*.0010*crown;
+  float w=smoothstep(.615,.66,q.y);
+  q.x+=sin(q.y*170.-T*2.)*.0016*w;
+  q.y+=sin(q.y*95.+q.x*9.-T*1.6)*.0011*w;
+  vec4 c=texture2D(X,q);
+  c.rgb+=w*.03*sin(q.y*230.+q.x*25.-T*2.6);
+  gl_FragColor=c;
+}`);
+/* dress code: the lilies and the dress train move in a light wind, the bow tie trembles */
+livePic($('#dress-img'),`mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+void main(){
+  vec2 q=v;
+  vec2 pv=vec2(.59,.47);
+  float wl=smoothstep(.43,.12,q.y)*smoothstep(.30,.40,q.x)*smoothstep(.88,.80,q.x);
+  float th=(.022*sin(T*1.15)+.009*sin(T*2.3+1.)+.006*sin(T*1.9+q.x*9.))*wl;
+  vec2 d=(q-pv)*vec2(A,1.); d=rot(th)*d; q=pv+d/vec2(A,1.);
+  float m=smoothstep(.497,.53,q.x)*smoothstep(.68,.62,q.x)*smoothstep(.81,.85,q.y)*smoothstep(.97,.94,q.y);
+  float s=smoothstep(.66,.52,q.x);
+  q.x+=.0035*sin(T*1.9+q.x*45.)*m*s; q.y+=.0028*sin(T*2.2+q.x*38.+.7)*m*s;
+  vec2 bc=vec2(.765,.591); vec2 bd=(q-bc)*vec2(A,1.);
+  float bw=smoothstep(.02,.006,length(bd));
+  bd=rot(.11*sin(T*2.6)*bw)*bd; q=bc+bd/vec2(A,1.);
+  gl_FragColor=texture2D(X,q);
+}`);
+
 (function fountain(){
   const cv=$('#fount'); if(!cv||reduced) return;
   const ctx=cv.getContext('2d'); let W=0,H=0,dpr=1,on=false,ps=[],last=0;
