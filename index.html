@@ -722,27 +722,27 @@ function setLang(l){
 $('#b-fr').addEventListener('click',e=>{e.stopPropagation();setLang('fr')});
 $('#b-ar').addEventListener('click',e=>{e.stopPropagation();setLang('ar')});
 
-/* ---------- sound: sound 1 from the opening, looping until the arrow; then sound 2 ---------- */
-const s1=new Audio('audio/son1.mp3'),s1L=new Audio('audio/son1-loop.mp3'),s2=new Audio('audio/son2.mp3');
-s1.preload=s1L.preload=s2.preload='auto';s1L.loop=true;s2.loop=true;
-let muted=false,resume=null;
+/* ---------- sound: two players only. Sound 1 loops from the envelope tap until the arrow; then sound 2 loops ---------- */
+const s1=new Audio('audio/son1.mp3'),s2=new Audio('audio/son2.mp3');
+s1.preload=s2.preload='auto';s2.loop=true;
+const LOOP1=[1.84,13.96];                         /* sound 1 repeats this part seamlessly (after its 1 s of silence and its short intro) */
+let muted=false,resume=null,raf=0;
 const sb=$('#snd');
-function play(a){a._real=true;a.muted=muted;try{const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-function unlock(a){                               /* iPhone: allow later play() calls made outside this tap */
-  a._real=false;a.muted=true;
-  try{const p=a.play();const done=()=>{if(!a._real){a.pause();a.currentTime=0}a.muted=muted};if(p&&p.then)p.then(done,()=>{a.muted=muted});else done()}catch(e){}
-}
+function play(a){a.muted=muted;try{const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function fadeOut(a,ms){
   const v0=a.volume,t0=performance.now();
   const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms);try{a.volume=v0*(1-k)}catch(e){}
     if(k<1)requestAnimationFrame(step);else{a.pause();try{a.volume=v0}catch(e){}}};
   step();
 }
+/* the loop of sound 1: same player, sent back to the start of the loop each time it reaches its end */
+function watch1(){raf=0;if(s1.paused)return;if(s1.currentTime>=LOOP1[1])s1.currentTime=LOOP1[0];raf=requestAnimationFrame(watch1)}
+s1.addEventListener('playing',()=>{if(!raf)raf=requestAnimationFrame(watch1)});
+s1.addEventListener('ended',()=>{if(went)return;s1.addEventListener('seeked',()=>{if(!went)play(s1)},{once:true});s1.currentTime=LOOP1[0]});   /* if the loop point was missed (page in the background) */
 function setSndLabel(){sb.setAttribute('aria-label',MSG[lang][muted?'unmute':'mute']);sb.classList.toggle('muted',muted)}
-sb.addEventListener('click',()=>{muted=!muted;[s1,s1L,s2].forEach(a=>a.muted=muted);setSndLabel()});
-s1.addEventListener('ended',()=>{if(!went) play(s1L)});
+sb.addEventListener('click',()=>{muted=!muted;[s1,s2].forEach(a=>a.muted=muted);setSndLabel()});
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){resume=[s1,s1L,s2].find(a=>!a.paused)||null;[s1,s1L,s2].forEach(a=>a.pause());if(!vid.paused)vid.pause()}
+  if(document.hidden){resume=[s1,s2].find(a=>!a.paused)||null;[s1,s2].forEach(a=>a.pause());if(!vid.paused)vid.pause()}
   else if(resume){play(resume);resume=null}
 });
 
@@ -764,7 +764,6 @@ function startFilm(){
 }
 function openEnv(){
   if(opened) return; opened=true;
-  unlock(s1L);unlock(s2);
   s1.currentTime=0; play(s1);               /* sound 1 starts with 1 s of silence: the music comes in as the zoom ends */
   closed.classList.add('out'); setTimeout(()=>closed.hidden=true,400);
   stage.classList.add('opened');
@@ -801,7 +800,7 @@ function scrollToY(y,ms){
 }
 function go(){
   if(went) return; went=true;
-  fadeOut(s1,700);fadeOut(s1L,700); play(s2);
+  fadeOut(s1,700); play(s2);                        /* sound 1 stops, sound 2 takes over (this tap lets the phone play it) */
   sb.hidden=false; nx.classList.remove('show'); setTimeout(()=>nx.hidden=true,900);
   root.classList.add('gone');
   smoke.classList.add('on');

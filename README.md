@@ -135,8 +135,10 @@ Liens à envoyer aux invités :
 - **Tests avant chaque mise en ligne** : le build Vercel échoue si un test échoue ; GitHub Actions les relance à chaque push.
 - **Animations légères** : CSS (transform, opacity) et petites images WebP ; la fontaine est un petit canvas qui ne
   tourne que lorsqu'il est à l'écran ; tout s'arrête si le téléphone demande moins d'animations (réglage d'accessibilité).
-- **Sons sur iPhone** : les sons sont « débloqués » au moment où l'invité touche l'enveloppe, seul moment où iOS
-  autorise le son ; la boucle du son 1 est un fichier dédié (`audio/son1-loop.mp3`) pour éviter le blanc du début.
+- **Sons** : deux lecteurs seulement, jamais en même temps. Le son 1 démarre quand l'invité touche l'enveloppe
+  (seul moment où un iPhone autorise le son) et tourne en boucle sur lui-même (la partie 1,84 s → 13,96 s, après son silence
+  et sa courte introduction) jusqu'à la flèche. Le toucher de la flèche coupe le son 1 et lance le son 2, qui tourne en boucle
+  à son tour. Aucun son n'est lancé à l'avance, donc rien ne peut se superposer. `audio/son1-loop.mp3` n'est plus utilisé.
 
 ## Risques et points d'attention
 
