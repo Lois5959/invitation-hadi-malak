@@ -74,8 +74,9 @@ button{font:inherit;color:inherit}
 
 <!-- ============ PART 2 : OPENING FILM + VERSE (sound 1, looping) ============ -->
 <style>
-#hero{position:relative;z-index:2;min-height:100svh;display:grid;place-items:center;overflow:hidden}
-.stage{--sw:min(100vw,480px,calc(100svh * .5625));position:relative;width:var(--sw);aspect-ratio:576/1024;container-type:inline-size}
+#hero{--gap:0px;position:relative;z-index:2;min-height:100svh;display:grid;place-items:center;overflow:hidden;padding-bottom:var(--gap)}
+@media (max-width:699px){#hero{--gap:calc(64px + env(safe-area-inset-bottom,0px))}}   /* phones: the browser's bottom bar can float over the page; the hanging flowers stay above it */
+.stage{--sw:min(100vw,480px,calc((100svh - var(--gap)) * .5625));position:relative;width:var(--sw);aspect-ratio:576/1024;container-type:inline-size}
 @media (min-width:700px){.stage{--sw:min(100vw,600px,calc(100svh * .5625))}}
 .zoom{--mx:5%;position:absolute;inset:0;transform-origin:var(--ox,51.4%) var(--oy,63.6%);transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--z0,2.85))}
 .opened .zoom{transform:none;transition:transform 1.15s cubic-bezier(0,0,.5,1)}
@@ -287,6 +288,8 @@ html:not(.js) .rollw{display:none}
 
 /* rsvp */
 .rsvp{--r:0deg;padding:46px 28px 40px}
+.fr .trace{fill:none;stroke:#1c1c12;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset 4.2s cubic-bezier(.5,0,.3,1) .9s}
+.rsvp.in .fr .trace,html:not(.js) .fr .trace{stroke-dashoffset:0}
 .rsvp h2{font:italic 400 28px/1.2 var(--cg);margin:0;color:var(--ink)}
 [dir=rtl] .rsvp h2{font:700 22px/1.7 var(--eb);color:var(--olive)}
 .rsvp .sub{font:italic 400 18px/1.45 var(--cg);color:var(--soft);margin-top:10px}
@@ -630,14 +633,20 @@ $$('[data-i18n]').forEach(e=>{FR[e.dataset.i18n]=e.textContent});
 $$('[data-i18n-html]').forEach(e=>{FRH[e.dataset.i18nHtml]=e.innerHTML});
 
 /* ---------- notched card frames ---------- */
-const path=(w,h,i,r,sw)=>`<path d="M${i+r} ${i}H${w-i-r}A${r} ${r} 0 0 0 ${w-i} ${i+r}V${h-i-r}A${r} ${r} 0 0 0 ${w-i-r} ${h-i}H${i+r}A${r} ${r} 0 0 0 ${i} ${h-i-r}V${i+r}A${r} ${r} 0 0 0 ${i+r} ${i}Z" fill="none" stroke="#5e5f34" stroke-width="${sw}"/>`;
+/* notched rectangle; with top=true it starts and ends in the middle of the top edge (the reply form's drawn line) */
+const nd=(w,h,i,r,top)=>(top?`M${w/2} ${i}`:`M${i+r} ${i}`)+`H${w-i-r}A${r} ${r} 0 0 0 ${w-i} ${i+r}V${h-i-r}A${r} ${r} 0 0 0 ${w-i-r} ${h-i}H${i+r}A${r} ${r} 0 0 0 ${i} ${h-i-r}V${i+r}A${r} ${r} 0 0 0 ${i+r} ${i}`+(top?`H${w/2}`:'Z');
 function frame(el){
   let s=el.querySelector(':scope>svg.fr');
-  if(!s){s=document.createElementNS(NS,'svg');s.setAttribute('class','fr');s.setAttribute('aria-hidden','true');el.prepend(s);}
+  if(!s){
+    s=document.createElementNS(NS,'svg');s.setAttribute('class','fr');s.setAttribute('aria-hidden','true');
+    s.innerHTML='<path fill="none" stroke="#5e5f34" stroke-width="1.5"/><path fill="none" stroke="#5e5f34" stroke-width=".6"/>'+(el.classList.contains('rsvp')?'<path class="trace" pathLength="1"/>':'');
+    el.prepend(s);
+  }
   const w=el.offsetWidth,h=el.offsetHeight; if(!w||!h) return;
-  const k=Math.max(.6,Math.min(1,w/360));
+  const k=Math.max(.6,Math.min(1,w/360)),[a,b,t]=s.children;
   s.setAttribute('viewBox',`0 0 ${w} ${h}`);
-  s.innerHTML=path(w,h,10*k,13*k,1.5)+path(w,h,15*k,9*k,.6);
+  a.setAttribute('d',nd(w,h,10*k,13*k));b.setAttribute('d',nd(w,h,15*k,9*k));
+  if(t) t.setAttribute('d',nd(w,h,10*k,13*k,true));   /* updated in place: a resize does not restart the drawing */
 }
 const frameObs=new ResizeObserver(es=>es.forEach(e=>frame(e.target)));
 $$('[data-frame]').forEach(el=>{frame(el);frameObs.observe(el)});
@@ -936,6 +945,7 @@ void main(){
   float th=(.022*sin(T*1.15)+.009*sin(T*2.3+1.)+.006*sin(T*1.9+q.x*9.))*wl;
   vec2 d=(q-pv)*vec2(A,1.); d=rot(th)*d; q=pv+d/vec2(A,1.);
   float m=smoothstep(.497,.53,q.x)*smoothstep(.68,.62,q.x)*smoothstep(.81,.85,q.y)*smoothstep(.97,.94,q.y);
+  m*=1.-smoothstep(.53,.54,q.x)*smoothstep(.612,.6,q.x)*smoothstep(.852,.862,q.y)*smoothstep(.915,.905,q.y);   /* the shoes do not move */
   float s=smoothstep(.66,.52,q.x);
   q.x+=.0035*sin(T*1.9+q.x*45.)*m*s; q.y+=.0028*sin(T*2.2+q.x*38.+.7)*m*s;
   vec2 bc=vec2(.765,.591); vec2 bd=(q-bc)*vec2(A,1.);
