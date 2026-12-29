@@ -20,12 +20,16 @@
   function text(value, max) {
     return String(value == null ? '' : value).replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
   }
+  /* Arabic-Indic (٠-٩) and Persian (۰-۹) digits, as typed on an Arabic keyboard, become 0-9 */
+  function latinDigits(p) {
+    return String(p == null ? '' : p).replace(/[\u0660-\u0669\u06F0-\u06F9]/g, c => String((c.charCodeAt(0) & 0xF) % 10));
+  }
   function phoneDigits(p) {
-    return String(p == null ? '' : p).replace(/\D/g, '');
+    return latinDigits(p).replace(/\D/g, '');
   }
   /* keeps what people type (+, spaces, digits), drops anything else */
   function cleanPhone(p) {
-    return line(String(p == null ? '' : p).replace(/[^\d+ ]/g, ' '), LIMITS.phone);
+    return line(latinDigits(p).replace(/[^\d+ ]/g, ' '), LIMITS.phone);
   }
 
   /* returns the list of invalid fields: [] when the reply can be sent */

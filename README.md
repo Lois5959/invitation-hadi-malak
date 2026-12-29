@@ -9,12 +9,26 @@ Les animations reproduisent la vidéo de référence : enveloppe en gros plan qu
 qui s'écrit lettre par lettre, date du sceau puis mains, enveloppe d'où sort la carte de la cérémonie,
 eau de la fontaine, ruban qui se dénoue et rouleau qui se déroule, rondelle de citron vert qui tombe dans le verre,
 tissu satiné « Menu » qui s'envole, serveur qui apporte le cocktail et la rondelle d'orange, icônes du menu,
-monogramme tracé à la fin (cadre ovale, puis H, M et arabesque, puis étincelle sur l'étoile), fumée blanche sur tout l'écran.
+monogramme tracé à la fin (cadre ovale, puis H, M et arabesque, puis étincelle sur l'étoile).
+Fumée blanche : légère dès l'ouverture de l'enveloppe, abondante au toucher de la flèche, puis présente sur toute la page ;
+elle s'estompe quand « Avec amour » arrive à l'écran, et le monogramme ne se forme qu'une fois la fumée partie.
 Les verres du programme trinquent ; les arums et la traîne de la robe bougent au vent ; les palmiers et l'eau de l'île bougent.
 La fumée et les images qui bougent sont dessinées en WebGL (2D, sans 3D) : si le téléphone ne le permet pas,
 les images restent simplement fixes et la fumée n'apparaît pas.
-Polices : Imperial Script (titres manuscrits), EB Garamond (faire-part, programme, menu), Cormorant Garamond
-(information, formulaire, compte à rebours), Amiri et Aref Ruqaa (arabe). Toutes viennent de Google Fonts.
+Polices (Google Fonts) : en français, une calligraphie anglaise pour les prénoms et les titres calligraphiés et
+Baskerville (Baskervville) pour le texte ; en arabe, Nastaliq (Noto Nastaliq Urdu) pour les prénoms et les titres,
+Scheherazade New pour le texte. Les tailles et interlignes de l'arabe sont réglés pour occuper la même place que le français.
+Dans la version arabe, tous les nombres (dates, heures, compte à rebours, sceau) sont en chiffres arabes (٠١٢٣٤٥٦٧٨٩) ;
+le formulaire accepte un numéro tapé en chiffres arabes et l'envoie en chiffres 0-9.
+
+**Burgues Script** (demandée pour les prénoms et titres en français) est une police payante (Sudtipos) : en attendant
+sa licence web, **Pinyon Script** (gratuite, même style de calligraphie anglaise) la remplace. Pour passer à Burgues Script :
+1. déposer le fichier web fourni avec la licence dans `fonts/burgues-script.woff2` ;
+2. dans `index.html`, ajouter en tête du premier `<style>` :
+   `@font-face{font-family:'Burgues Script';src:url(fonts/burgues-script.woff2) format('woff2');font-display:swap}`
+   et remplacer `--script:'Pinyon Script',cursive` par `--script:'Burgues Script','Pinyon Script',cursive` ;
+3. dans `vercel.json`, ajouter `fonts` à la liste des dossiers copiés par `buildCommand` ;
+4. vérifier les titres sur téléphone (Burgues est plus large : réduire un peu les tailles si un titre déborde).
 
 Les réponses au formulaire sont reçues par **Google Apps Script**. Chaque réponse :
 1. est enregistrée dans une **feuille Google** (aucune réponse perdue) ;
@@ -135,10 +149,14 @@ Liens à envoyer aux invités :
 - **Tests avant chaque mise en ligne** : le build Vercel échoue si un test échoue ; GitHub Actions les relance à chaque push.
 - **Animations légères** : CSS (transform, opacity) et petites images WebP ; la fontaine est un petit canvas qui ne
   tourne que lorsqu'il est à l'écran ; tout s'arrête si le téléphone demande moins d'animations (réglage d'accessibilité).
-- **Sons** : deux lecteurs seulement, jamais en même temps. Le son 1 démarre quand l'invité touche l'enveloppe
-  (seul moment où un iPhone autorise le son) et tourne en boucle sur lui-même (la partie 1,84 s → 13,96 s, après son silence
-  et sa courte introduction) jusqu'à la flèche. Le toucher de la flèche coupe le son 1 et lance le son 2, qui tourne en boucle
-  à son tour. Aucun son n'est lancé à l'avance, donc rien ne peut se superposer. `audio/son1-loop.mp3` n'est plus utilisé.
+- **Sons** : une seule piste à la fois. Le son 1 démarre quand l'invité touche l'enveloppe (seul moment où un iPhone
+  autorise le son) et tourne en boucle (la partie 1,84 s → 13,96 s, après son silence et sa courte introduction) jusqu'à
+  la flèche. Le toucher de la flèche coupe le son 1 en fondu et lance le son 2, qui tourne en boucle à son tour.
+  Quand l'invité quitte la page, tout se tait ; quand il revient, seule la piste en cours reprend (si le téléphone refuse
+  de la relancer tout seul, le prochain toucher sur la page la relance). Si l'invitation est ouverte deux fois
+  (lien touché à nouveau), seule la dernière joue. `audio/son1-loop.mp3` n'est plus utilisé.
+- **Images découpées** : bords nets en double résolution (sceau, ornements du monogramme, monogramme arabe, rouleau,
+  tissu du menu), sans halo clair (vase, gâteau, verres) ; le bouquet de l'information est opaque, avec ses vraies couleurs.
 
 ## Risques et points d'attention
 

@@ -73,3 +73,9 @@ test('send: rejects on HTTP error and on network error', async () => {
 test('send: refuses an endpoint that is not an Apps Script web app', async () => {
   await assert.rejects(RSVP.send({}, 'https://example.com/x', { fetch: async () => ({}) }), /invalid endpoint/);
 });
+
+test('Arabic-Indic digits typed in the Arabic version are accepted and sent as 0-9', () => {
+  assert.deepEqual(RSVP.validate({ ...OK, phone: '+٢٢٥ ٠٧ ٠٧ ١٢ ٣٤ ٥٦' }), []);
+  assert.deepEqual(RSVP.validate({ ...OK, phone: '۰۷۰۷۱۲۳۴۵۶' }), []);   // Persian digits
+  assert.equal(RSVP.buildPayload({ ...OK, phone: '+٢٢٥ ٠٧ ٠٧ ١٢ ٣٤ ٥٦' }).phone, '+225 07 07 12 34 56');
+});
