@@ -230,18 +230,17 @@ html:not(.js) .badge .hd{opacity:1;transform:none}
 .sheet .ttl{text-align:center;font-size:clamp(38px,11cqw,50px)}
 [dir=rtl] .sheet .ttl{font-size:clamp(22px,7cqw,28px)}
 .sheet .rule{border-color:var(--ink);opacity:.6;margin:6px auto 14px}
-.steps{list-style:none;margin:0;padding:0;margin-inline-start:24%}
-.steps li{position:relative;display:grid;grid-template-columns:3.3em minmax(0,1fr);gap:10px;align-items:start;padding:5px 0 26px}
-.steps li:nth-child(4),.steps li:nth-child(5){padding-inline-end:26cqw}
+.steps{list-style:none;margin:0;padding:0;margin-inline-start:20%}
+.steps li{position:relative;display:grid;grid-template-columns:3.3em minmax(0,1fr);gap:8px;align-items:start;padding:5px 0 26px}
 .steps li:last-child{padding-bottom:4px}
 .steps li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:calc(3.3em + 3px);bottom:6px;height:15px;border-inline-start:1px solid var(--ink);opacity:.55}
 .steps time{font:700 clamp(11.5px,4.1cqw,14.5px)/1.4 var(--eb);color:var(--ink);text-align:end}
-.steps span{font:italic 400 clamp(11.5px,4.3cqw,15px)/1.3 var(--eb)}
+.steps span{font:italic 400 clamp(11px,3.9cqw,14.5px)/1.3 var(--eb);white-space:nowrap}   /* each title on one line */
 [dir=rtl] .steps time{font-size:clamp(11.5px,4cqw,14px)}
-[dir=rtl] .steps span{font-size:clamp(11.5px,4cqw,14px);line-height:1.7}
-.vase{position:absolute;inset-inline-start:2%;top:16.5%;width:23%}
-.cockw{position:absolute;right:-1cqw;top:-4px;width:25cqw;aspect-ratio:296/335;direction:ltr}
-[dir=rtl] .cockw{right:auto;left:-1cqw}
+[dir=rtl] .steps span{font-size:clamp(11px,3.7cqw,13.5px);line-height:1.7}
+.vase{position:absolute;inset-inline-start:2%;top:16.5%;width:23%;transform:rotate(-4.5deg)}   /* upright on screen: the card itself is turned 4.5deg */
+.cockw{position:absolute;right:7%;bottom:4.5%;width:25cqw;aspect-ratio:296/335;direction:ltr;transform:rotate(-4.5deg)}
+[dir=rtl] .cockw{right:auto;left:7%}
 .cockw img{position:absolute;top:0;height:100%}
 .coupe{left:0;width:56.08%;transform-origin:30% 99%}
 .hball{left:56.08%;width:43.92%;transform-origin:50% 96%}
@@ -252,7 +251,7 @@ html:not(.js) .badge .hd{opacity:1;transform:none}
 @keyframes cpL{0%{transform:none}34%{transform:translate(9%,-2%) rotate(10deg)}40%{transform:translate(8%,-2%) rotate(8.5deg)}100%{transform:none}}
 @keyframes cpR{0%{transform:none}34%{transform:translate(-5%,-1%) rotate(-7deg)}40%{transform:translate(-4%,-1%) rotate(-6deg)}100%{transform:none}}
 @keyframes clm{0%,30%{opacity:0;transform:scale(.4)}38%{opacity:1;transform:scale(1)}62%{opacity:1;transform:scale(1.12)}80%{opacity:0;transform:scale(1.2)}100%{opacity:0}}
-.cake{position:absolute;inset-inline-start:2.5%;bottom:3%;width:29%}
+.cake{position:absolute;inset-inline-start:2.5%;bottom:3%;width:29%;transform:rotate(-4.5deg)}
 #prog-sec{padding-bottom:110px}
 .sheet{padding-bottom:46%}
 .rollw{position:absolute;left:-9.5cqw;top:-46cqw;width:157cqw;transform:rotate(-6.7deg);transform-origin:38% 61%;z-index:4;pointer-events:none}
@@ -268,7 +267,8 @@ html:not(.js) .rollw{display:none}
 .dcomp{position:relative;aspect-ratio:1190/1330;margin:0 -8px;container-type:inline-size}
 .dpic{position:absolute;inset:0;-webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 3%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 3%,#000 94%,transparent);mask-composite:intersect}
 .dpic img,.live{position:absolute;inset:0;width:100%;height:100%}
-.note{position:absolute;left:3%;top:30%;width:46%;height:24.5%;padding:0 5%;display:grid;place-items:center;transform:rotate(-8deg);box-shadow:0 1px 1px rgba(70,60,30,.1),0 10px 16px -8px rgba(70,60,30,.35);z-index:2}
+.note{position:absolute;left:4.5%;top:30.5%;width:42%;height:24.5%;padding:0 4%;display:grid;place-items:center;transform:rotate(-8deg);-webkit-backface-visibility:hidden;backface-visibility:hidden;outline:1px solid transparent;
+  box-shadow:0 0 0 .6px rgba(95,85,55,.2),0 1px 1px rgba(70,60,30,.12),0 10px 16px -8px rgba(70,60,30,.35);z-index:2}
 .note p{font:400 clamp(10px,2.95cqw,14px)/1.5 var(--eb)}
 [dir=rtl] .note p{font-size:clamp(11px,3.4cqw,15px);line-height:1.7}
 .plaque{position:absolute;left:20%;top:57%;width:37%;height:23%;display:grid;place-items:center;transform:rotate(-6deg);filter:drop-shadow(0 8px 10px rgba(30,30,10,.38));z-index:3}
@@ -472,16 +472,16 @@ de leurs enfants</p>
           <li><time data-i18n="t1">15h30</time><span data-i18n="s1">La joie des retrouvailles</span></li>
           <li><time data-i18n="t2">16h00</time><span data-i18n="s2">La promesse d’une vie</span></li>
           <li><time data-i18n="t3">17h00</time><span data-i18n="s3">Entre saveurs et confidences</span></li>
-          <li><time data-i18n="t4">18h00</time><span data-i18n="s4">Des souvenirs à chérir</span>
-            <div class="cockw">
-              <img class="coupe" src="img/coupe.webp" alt=""><img class="hball" src="img/highball.webp" alt=""><svg class="clinkm" viewBox="0 0 40 30" fill="none" stroke="#6b6b55" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M11 22 5 13M20 20V8M29 22l6-9"/></svg>
-            </div></li>
+          <li><time data-i18n="t4">18h00</time><span data-i18n="s4">Des souvenirs à chérir</span></li>
           <li><time data-i18n="t5">18h30</time><span data-i18n="s5">La douceur du partage</span></li>
           <li><time data-i18n="t6">19h00</time><span data-i18n="s6">Les dernières étreintes</span></li>
         </ol>
         <img class="vase" src="img/vase.webp" alt="">
 
         <img class="cake" src="img/cake.webp" alt="">
+        <div class="cockw">
+          <img class="coupe" src="img/coupe.webp" alt=""><img class="hball" src="img/highball.webp" alt=""><svg class="clinkm" viewBox="0 0 40 30" fill="none" stroke="#6b6b55" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M11 22 5 13M20 20V8M29 22l6-9"/></svg>
+        </div>
       </div>
       <div class="rollw" aria-hidden="true"><img class="roll" src="img/roll.webp" alt=""><img class="ribbon" id="ribbon" src="img/ribbon-still.webp" alt=""></div>
     </div>

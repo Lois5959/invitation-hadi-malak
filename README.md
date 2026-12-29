@@ -157,6 +157,10 @@ Liens à envoyer aux invités :
   (lien touché à nouveau), seule la dernière joue. `audio/son1-loop.mp3` n'est plus utilisé.
 - **Images découpées** : bords nets en double résolution (sceau, ornements du monogramme, monogramme arabe, rouleau,
   tissu du menu), sans halo clair (vase, gâteau, verres) ; le bouquet de l'information est opaque, avec ses vraies couleurs.
+  Photo du code vestimentaire (`img/dress-base.jpg`) refaite : fond nettoyé (plus de trace floue de l'ancienne carte
+  ni de l'ancienne étiquette), carte du dessin aux bords nets avec son ombre, même dessin et mêmes arums.
+- **Programme** : chaque titre tient sur une ligne (`white-space:nowrap`, tailles en `cqw`) ; les verres qui trinquent
+  sont en bas, face au gâteau ; vase, gâteau et verres sont tournés de -4,5° pour rester droits sur la carte inclinée.
 
 ## Risques et points d'attention
 
