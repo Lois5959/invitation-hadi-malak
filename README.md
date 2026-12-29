@@ -5,13 +5,17 @@ enveloppe fermée (sans son) → ouverture et verset (son 1, joué en boucle tan
 → flèche → faire-part, cérémonie, programme, dress code, information, formulaire de réponse, menu,
 compte à rebours en direct (son 2).
 
-Les animations reproduisent la vidéo de référence : enveloppe en gros plan qui recule, texte du faire-part
-qui s'écrit lettre par lettre, date du sceau puis mains, enveloppe d'où sort la carte de la cérémonie,
-eau de la fontaine, ruban qui se dénoue et rouleau qui se déroule, rondelle de citron vert qui tombe dans le verre,
-tissu satiné « Menu » qui s'envole, serveur qui apporte le cocktail et la rondelle d'orange, icônes du menu,
-monogramme tracé à la fin (cadre ovale, puis H, M et arabesque, puis étincelle sur l'étoile).
-Fumée blanche : légère dès l'ouverture de l'enveloppe, abondante au toucher de la flèche, puis présente sur toute la page ;
-elle s'estompe quand « Avec amour » arrive à l'écran, et le monogramme ne se forme qu'une fois la fumée partie.
+Les animations reproduisent la vidéo de référence : enveloppe fermée sur un fond vert uni, qui recule, Basmala
+(بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ, police Amiri Quran) écrite de droite à gauche au-dessus de la carte juste avant le verset,
+texte du faire-part qui s'écrit (lettre par lettre en français, mot par mot de droite à gauche en arabe),
+date du sceau puis mains, enveloppe d'où sort la carte de la cérémonie (ses icônes grossissent un instant), eau de la fontaine,
+rouleau fermé au milieu de la carte, ruban qui se dénoue, puis deux rouleaux qui s'écartent vers le haut et le bas,
+tissu « Menu » qui se froisse légèrement puis s'envole vers la gauche, serveur qui apporte le cocktail, rondelle de citron
+qui tombe dans le verre, icônes du menu, monogramme tracé à la fin (cadre ovale, puis H en entier, puis M et arabesque,
+puis étincelle ; en arabe le même cadre avec les lettres arabes), fond vert final avec un grain de film.
+Fumée blanche : elle monte peu à peu dès la fin du verset, devient abondante au toucher de la flèche, reste bien présente
+sur toute la page, puis s'estompe quand « Avec amour » arrive à l'écran ; le monogramme ne se forme qu'une fois la fumée partie.
+La page n'apparaît qu'une fois ses polices chargées (au plus 2,5 s), pour qu'aucun changement de police ne se voie.
 Les verres du programme trinquent ; les arums et la traîne de la robe bougent au vent ; les palmiers et l'eau de l'île bougent.
 La fumée et les images qui bougent sont dessinées en WebGL (2D, sans 3D) : si le téléphone ne le permet pas,
 les images restent simplement fixes et la fumée n'apparaît pas.
@@ -26,7 +30,8 @@ sa licence web, **Pinyon Script** (gratuite, même style de calligraphie anglais
 1. déposer le fichier web fourni avec la licence dans `fonts/burgues-script.woff2` ;
 2. dans `index.html`, ajouter en tête du premier `<style>` :
    `@font-face{font-family:'Burgues Script';src:url(fonts/burgues-script.woff2) format('woff2');font-display:swap}`
-   et remplacer `--script:'Pinyon Script',cursive` par `--script:'Burgues Script','Pinyon Script',cursive` ;
+   et remplacer `--script:'Pinyon Script',cursive` par `--script:'Burgues Script','Pinyon Script',cursive`
+   (et `--amp` de la même façon, pour le « & » de la version arabe) ;
 3. dans `vercel.json`, ajouter `fonts` à la liste des dossiers copiés par `buildCommand` ;
 4. vérifier les titres sur téléphone (Burgues est plus large : réduire un peu les tailles si un titre déborde).
 
@@ -161,6 +166,15 @@ Liens à envoyer aux invités :
   ni de l'ancienne étiquette), carte du dessin aux bords nets avec son ombre, même dessin et mêmes arums.
 - **Programme** : chaque titre tient sur une ligne (`white-space:nowrap`, tailles en `cqw`) ; les verres qui trinquent
   sont en bas, face au gâteau ; vase, gâteau et verres sont tournés de -4,5° pour rester droits sur la carte inclinée.
+- **Ruban du rouleau** : l'image animée (`img/ribbon.webp`, 2,5 s, jouée une fois) est chargée à l'avance puis reçoit une
+  adresse `blob:` neuve à chaque lecture : elle repart toujours de sa première image (avec une adresse partagée, le navigateur
+  pouvait la montrer déjà terminée, et le nœud disparaissait sans se défaire).
+- **Arabe** : aucun espacement entre les lettres (il casse les liaisons) ; « & » entre les prénoms comme en français
+  (variable `--amp`, à passer aussi sur Burgues Script si la licence est prise) ; titre du formulaire en gras, sous-titre
+  et information en tailles décroissantes ; « افتحوا الموقع » sur le bouton de la carte.
+- **Images** : parenthèse de fin du verset complétée sur l'image finale (`media/opened-hd.webp`), dentelle de l'enveloppe
+  plus nette (`media/envelope-hd.webp`), rondelle de citron détourée sans le morceau de cocktail (`img/slice.webp`),
+  grain du fond vert (`img/grain.webp`, motif sans raccord visible).
 
 ## Risques et points d'attention
 
