@@ -267,15 +267,18 @@ html:not(.js) .badge .hd{opacity:1;transform:none}
 .place{display:flex;gap:1.6cqw;align-items:center;justify-content:center;margin-top:1.2cqw;font:italic 400 3.6cqw/1.3 var(--eb)}
 [dir=rtl] .place{font-size:3.5cqw;line-height:1.5}
 .place svg{width:3.8cqw;height:3.8cqw;flex:none;color:var(--ink)}
-.acts{position:relative;width:min(70%,300px);margin:6px 0 0 15%;aspect-ratio:900/741;--r:-1deg;z-index:3}
-[dir=rtl] .acts{margin:2px 15% 0 0}
+.acts{position:relative;width:min(50%,215px);margin:10px 0 0 29%;aspect-ratio:900/741;z-index:3;transform:rotate(-1deg)}
+[dir=rtl] .acts{margin:10px 29% 0 0}
+/* third: after the envelope and the card, the cloud comes up, then its icons zoom */
+.js .acts{opacity:0;transform:translateY(36px) rotate(3deg) scale(.94)}
+.js .acts.in{opacity:1;transform:rotate(-1deg);transition:opacity .7s ease,transform 1s cubic-bezier(.2,.75,.22,1)}
 .acts>.cl{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 8px 12px rgba(40,40,10,.3))}
-.acts nav{position:absolute;inset:21% 13% 19%;display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;gap:6px}
-.acts a{color:#efe9d1;text-decoration:none;display:grid;justify-items:center;gap:3px;font:italic 400 11.5px/1.2 var(--eb);text-align:center;min-height:44px;padding:2px}
-[dir=rtl] .acts a{font-size:12.5px;line-height:1.45}
-.acts a svg{width:22px;height:22px}
-.js .acts.in a svg{animation:ipop .85s cubic-bezier(.3,.6,.3,1) 1.15s both}
-.js .acts.in a:last-child svg{animation-delay:1.35s}
+.acts nav{position:absolute;inset:22% 13% 20%;display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;gap:6px}
+.acts a{color:#efe9d1;text-decoration:none;display:grid;justify-items:center;gap:2px;font:italic 400 10.5px/1.2 var(--eb);text-align:center;min-height:44px;padding:2px}
+[dir=rtl] .acts a{font-size:11.5px;line-height:1.4}
+.acts a svg{width:19px;height:19px}
+.js .acts.in a svg{animation:ipop .85s cubic-bezier(.3,.6,.3,1) 1.05s both}
+.js .acts.in a:last-child svg{animation-delay:1.3s}
 @keyframes ipop{0%{transform:scale(1)}45%{transform:scale(1.24)}100%{transform:scale(1)}}
 .acts a:focus-visible{outline-color:#efe9d1}
 .acts nav>i{height:70%;background:rgba(239,233,209,.45)}
@@ -523,7 +526,7 @@ de leurs enfants</p>
         <p class="place"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span data-i18n="place">Assinie, Km 12, Côte d’Ivoire</span></p>
       </div>
     </div>
-    <div class="acts rv">
+    <div class="acts" id="acts">
       <img class="cl" src="img/cloud.webp" alt="">
       <nav>
         <a id="maps" href="https://www.google.com/maps/search/?api=1&amp;query=L%27Escapade%20Assinie%20Km%2012%20C%C3%B4te%20d%27Ivoire" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span data-i18n="maps">Ouvrir dans Google Maps</span></a>
@@ -949,7 +952,9 @@ function onView(el,thr,fn){
 }
 $$('.rv').forEach(el=>onView(el,.15,e=>e.classList.add('in')));
 onView($('#invw'),.35,e=>{e.classList.add('in');runTyping()});
-onView($('#cw'),.4,e=>e.classList.add('in'));
+let cwDone;const cwShown=new Promise(r=>cwDone=r);
+onView($('#cw'),.4,e=>{e.classList.add('in');setTimeout(cwDone,reduced?0:2250)});      /* envelope, then the card slides out of it */
+onView($('#acts'),.5,async e=>{await cwShown;e.classList.add('in')});                     /* then the cloud, then its icons zoom */
 onView($('#info-card'),.45,()=>runInfo());
 const smokeOff=()=>{if(smoke.classList.contains('on')){smoke.classList.remove('on');smokeOffAt=performance.now()}};
 onView($('#love'),.45,async e=>{
