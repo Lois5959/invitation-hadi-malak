@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Noto+Nastaliq+Urdu:wght@400;600&family=Pinyon+Script&family=Scheherazade+New:wght@400;500;700&family=Amiri+Quran&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="media/envelope-hd.webp">
+<link rel="preload" as="image" href="media/env-closed.webp"><link rel="preload" as="image" href="media/env-closed-body.webp"><link rel="preload" as="image" href="media/env-closed-flap.webp">
 <script>document.documentElement.classList.add('js');
 /* the page appears once its fonts are ready (at most 2.5 s), so no font change is seen */
 (function(){const r=document.documentElement,ok=()=>r.classList.add('fok');setTimeout(ok,2500);
@@ -23,14 +23,16 @@
   Promise.all(f.map(x=>document.fonts.load(x,'Hadi & Malak')).concat(ff.map(x=>document.fonts.load(x,'هادي ملاك')))).then(()=>setTimeout(ok,30),ok)})()</script>
 <style>html.js:not(.fok) body{opacity:0}html.js body{transition:opacity .45s ease}</style>
 <style>
-:root{color-scheme:light;--bg:#f2ebe1;--paper:#fbf8f2;--olive:#55581f;--olive-d:#3f4116;--ink:#2e2d1e;--soft:#5f5e40;--line:#7d7d44;--hl:#ece79c;
+:root{color-scheme:light;--bg:#f8e7cf;--paper:#fbf8f2;--olive:#55581f;--olive-d:#3f4116;--ink:#2e2d1e;--soft:#5f5e40;--line:#7d7d44;--hl:#ece79c;
 /* French: Baskerville for the text, a copperplate script for names and titles (Pinyon Script stands in for Burgues Script, see README)
    Arabic: Scheherazade New for the text, Nastaliq for names and titles */
 --bask:'Baskervville','Libre Baskerville',Baskerville,Georgia,serif;--naskh:'Scheherazade New','Noto Naskh Arabic','Times New Roman',serif;
---eb:var(--bask);--cg:var(--bask);--sc:var(--bask);--script:'Pinyon Script',cursive;--amp:'Pinyon Script',cursive;--track:.2em}
+--eb:var(--bask);--cg:var(--bask);--sc:var(--bask);--script:'Pinyon Script',cursive;--amp:'Baskervville','Libre Baskerville',Baskerville,Georgia,serif;--track:.2em}
 [dir=rtl]{--eb:var(--naskh);--cg:var(--naskh);--sc:var(--naskh);--script:'Noto Nastaliq Urdu','Scheherazade New',serif;--track:0}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip}
+html,body{margin:0;color:var(--ink);overflow-x:clip}
+/* the same warm paper behind the whole invitation, from the closed envelope to the end */
+html{background:var(--bg) url(img/parchment.webp) 0 0/512px 512px repeat}
 body{font:17px/1.6 var(--cg);overflow-x:clip;-webkit-font-smoothing:antialiased}
 [dir=rtl] body{font-size:16px;line-height:1.9}
 [dir=rtl] body *{font-style:normal!important}
@@ -86,47 +88,68 @@ button{font:inherit;color:inherit}
 <!-- ============ PART 2 : OPENING FILM + VERSE (sound 1, looping) ============ -->
 <style>
 #hero{position:relative;z-index:2;min-height:100svh;display:grid;place-items:center;overflow:hidden}
-/* closed envelope: a smooth green background that sets off the textured green of the envelope, gone as the envelope opens */
-#hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 70% at 50% 50%,#9a9c72 0,#8a8c5f 55%,#76784c 100%);transition:opacity 1.1s ease}
-.envopen #hero::before{opacity:0}
 .stage{--sw:min(100vw,480px,calc(100svh * .5625));position:relative;width:var(--sw);aspect-ratio:576/1024;container-type:inline-size}
 @media (min-width:700px){.stage{--sw:min(100vw,600px,calc(100svh * .5625))}}
 .zoom{--mx:5%;position:absolute;inset:0;transform-origin:var(--ox,51.4%) var(--oy,63.6%);transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--z0,2.85))}
 .opened .zoom{transform:none;transition:transform 1.15s cubic-bezier(0,0,.5,1)}
-.zoom video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent),linear-gradient(to right,transparent,#000 var(--mx),#000 calc(100% - var(--mx)),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent),linear-gradient(to right,transparent,#000 var(--mx),#000 calc(100% - var(--mx)),transparent);mask-composite:intersect}
-@media (min-width:520px){.zoom{--mx:9%}}
-.still{position:absolute;left:21.19%;top:46.94%;width:61.14%;height:27.61%;object-fit:fill;
-  -webkit-mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 5%,#000 96%,transparent);-webkit-mask-composite:source-in;
-  mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 5%,#000 96%,transparent);mask-composite:intersect;transition:opacity .45s ease .25s}
-.film .still{opacity:0}
-/* large screens: the whole envelope (the photo is cut at its sides), sharp, laid exactly over the film's first frame */
-.hdok .still{display:none}
-.still-hd{display:block;position:absolute;left:17.465%;top:48.242%;width:68.125%;height:25.605%;opacity:0;transition:opacity .45s ease .25s}
-.still-hd.ok{opacity:1;border-radius:.35%/.55%;box-shadow:0 .5px 1px rgba(30,28,8,.4),0 3px 6px -1px rgba(30,28,8,.28),0 14px 26px -8px rgba(30,28,8,.42),0 30px 60px -24px rgba(30,28,8,.35)}   /* paper on a table, not a framed picture */
-.film .still-hd.ok{opacity:0}
-.still-end{position:absolute;left:2.778%;top:11.719%;width:97.222%;height:79.102%;opacity:0;transition:opacity .6s ease;pointer-events:none;
-  -webkit-mask-image:linear-gradient(to right,transparent -2.857%,#000 calc((var(--mx) - 2.778%) * 1.0286),#000 calc(100% - var(--mx) * 1.0286),transparent 100%);
-  mask-image:linear-gradient(to right,transparent -2.857%,#000 calc((var(--mx) - 2.778%) * 1.0286),#000 calc(100% - var(--mx) * 1.0286),transparent 100%)}
-.ended .still-end.ok{opacity:1}
-.zoom video{transition:opacity .45s ease .25s}
-.hdok .stage:not(.film) .zoom video{opacity:0}   /* the film's first frame is softer: shown only once it plays */
-.et{position:absolute;left:51.75%;transform:translate(-50%,-50%);white-space:nowrap;margin:0;color:#e2dabb;text-align:center;pointer-events:none;transition:opacity .6s ease .1s;text-shadow:0 1px 0 rgba(30,32,10,.25)}
-.t1{top:52.75%;font:500 1.05cqw/1 var(--eb);text-transform:uppercase;letter-spacing:.24em}
-.t2{top:55.25%;font:400 4cqw/1.3 var(--script)}
-.t2 b{font:inherit;margin:0 .04em}
-.t3{top:68.4%;font:500 1cqw/1 var(--eb);text-transform:uppercase;letter-spacing:.24em}
-[dir=rtl] .t1{font:400 1.8cqw/1 var(--eb);letter-spacing:0;text-transform:none;top:52.4%}
-[dir=rtl] .t2{font:600 3.45cqw/1.9 var(--script);top:55.2%}
-[dir=rtl] .t2 b{font:400 6cqw/1 var(--amp);margin:0 .18em;vertical-align:-.08em}
-[dir=rtl] .t3{font:400 1.7cqw/1 var(--eb);letter-spacing:0;text-transform:none}
+.zoom video{display:none}
+/* ---- the opening, in layers (the open envelope picture is the frame: 983 x 1280) ---- */
+.env{position:absolute;left:2%;top:15%;width:96%;aspect-ratio:983/1280;perspective:150cqw}
+.env>*{position:absolute;display:block;margin:0}
+.e-lil{left:45.575%;top:-6.094%;width:56.46%;height:42.188%}
+.e-oflap{left:10.173%;top:7.422%;width:78.942%;height:31.797%;transform-origin:50% 99.5%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.e-obody,.e-front{left:10.173%;top:38.906%;width:78.942%;height:43.906%}
+.e-obody{filter:drop-shadow(0 1.2cqw 1.6cqw rgba(60,52,20,.28))}
+.e-oflap{filter:drop-shadow(0 .4cqw .8cqw rgba(60,52,20,.18))}
+.e-pk{left:0;top:0;width:100%;height:81.484%;overflow:hidden;pointer-events:none}       /* the card, cut at the bottom of the envelope */
+.e-bq{left:-2.34%;top:39.375%;width:39.166%;height:56.875%}
+.e-closed{left:10.585%;top:38.711%;width:78.018%;height:43.367%;transform-origin:50% 100%;transform:scaleY(.8869)}   /* box = height of the open envelope; at rest it keeps its own proportions */
+.e-closed img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.e-cbody,.e-cfull{filter:drop-shadow(0 .5cqw .7cqw rgba(20,22,6,.45)) drop-shadow(0 2cqw 3cqw rgba(20,22,6,.35))}
+.s-flap .e-cfull{visibility:hidden}   /* at rest one whole picture; body and flap part as the flap lifts */
+.e-cflap{transform-origin:50% .8%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+/* closed: only the closed envelope; it grows to the open envelope's height while the camera pulls back */
+.js .e-lil,.js .e-oflap,.js .e-obody,.js .e-front,.js .e-bq{opacity:0}
+.js .e-oflap{transform:perspective(150cqw) rotateX(-90deg)}
+.js .e-lil{clip-path:inset(100% 0 0 0);transform:translateY(4%)}
+.js .e-bq{transform:scale(.9) translateY(3%);transform-origin:40% 20%}
+.opened .e-closed{transform:none;transition:transform 1.15s cubic-bezier(0,0,.5,1)}
+/* the flap lifts towards us, then the open flap folds back above the envelope */
+.e-cflap{transform:perspective(150cqw) rotateX(0deg)}
+.s-flap .e-cflap{transform:perspective(150cqw) rotateX(90deg);transition:transform .5s cubic-bezier(.42,0,.9,.55)}
+.s-flap .e-cbody{opacity:0;transition:opacity .45s ease .15s}
+.s-flap .e-obody,.s-flap .e-front{opacity:1;transition:opacity .4s ease .1s}
+.s-flap .e-oflap{opacity:1;transform:perspective(150cqw) rotateX(0deg);transition:transform .65s cubic-bezier(.15,.45,.35,1) .48s,opacity 0s .48s}
+.s-flap .e-closed{pointer-events:none}
+.s-open .e-closed{visibility:hidden}
+/* the calla lilies rise from behind, the bouquet appears */
+.s-flowers .e-lil{opacity:1;clip-path:inset(0 0 0 0);transform:none;transition:clip-path 1.5s cubic-bezier(.3,.6,.3,1),transform 1.5s cubic-bezier(.3,.6,.3,1),opacity .4s}
+.s-flowers .e-bq{opacity:1;transform:none;transition:opacity 1.1s ease .35s,transform 1.4s cubic-bezier(.2,.7,.3,1) .35s}
+/* the verse card rises from the envelope */
+.card.vcard{position:absolute;left:18.311%;top:31.64%;width:62.462%;height:53.69%;margin:0;padding:0;border-radius:2.2cqw;transform:translateY(72%);box-shadow:0 .3cqw .8cqw rgba(60,52,20,.2),0 1.6cqw 3cqw -1cqw rgba(60,52,20,.25)}
+.s-card .card.vcard{transform:none;transition:transform 1.8s cubic-bezier(.25,.7,.25,1)}
+.verse{position:absolute;left:7%;right:7%;top:4.2%;margin:0;text-align:center;font:400 4.5cqw/1.86 'Amiri Quran','Scheherazade New',serif;color:#3a3a20}
+.verse .vw{display:inline-block;padding:.5em .22em;margin:-.5em -.22em;-webkit-mask:linear-gradient(to left,#000 45%,transparent 55%) 0 0/250% 100% no-repeat;mask:linear-gradient(to left,#000 45%,transparent 55%) 0 0/250% 100% no-repeat}
+.verse .vw.on{-webkit-mask-position:100% 0;mask-position:100% 0;transition:-webkit-mask-position var(--d,.4s) linear,mask-position var(--d,.4s) linear}
+.verse .vw.wd{-webkit-mask:none;mask:none}
+html:not(.js) .verse .vw{-webkit-mask:none;mask:none}
+.et{position:absolute;left:49.61%;transform:translate(-50%,-50%);white-space:nowrap;margin:0;color:#e2dabb;text-align:center;pointer-events:none;transition:opacity .6s ease .1s;text-shadow:0 1px 0 rgba(30,32,10,.25)}
+.t1{top:50.03%;font:500 1.15cqw/1 var(--eb);text-transform:uppercase;letter-spacing:.24em}
+.t2{top:53.83%;font:400 4.4cqw/1.3 var(--script)}
+.t2 b{font:italic 400 .82em/1 var(--amp);margin:0 .12em;vertical-align:.04em}
+.t3{top:70.34%;font:500 1.1cqw/1 var(--eb);text-transform:uppercase;letter-spacing:.24em}
+[dir=rtl] .t1{font:400 1.95cqw/1 var(--eb);letter-spacing:0;text-transform:none;top:49.7%}
+[dir=rtl] .t2{font:600 3.8cqw/1.9 var(--script);top:53.8%}
+[dir=rtl] .t2 b{font:italic 400 3.3cqw/1 var(--amp);margin:0 .2em;vertical-align:.02em}
+[dir=rtl] .t3{font:400 1.85cqw/1 var(--eb);letter-spacing:0;text-transform:none}
 .film .et{opacity:0}
-.cap{position:absolute;left:53.04%;top:55.75%;transform:translate(-50%,-50%) rotate(-6deg);display:flex;align-items:center;gap:1.1cqw;white-space:nowrap;margin:0;font:italic 400 1.62cqw/1 var(--eb);color:#5f6036;opacity:0;transition:opacity 1.4s}
-[dir=rtl] .cap{font:400 1.9cqw/1.3 var(--eb)}
-.bsm{position:absolute;left:50%;top:6.6%;transform:translateX(-50%);margin:0;padding:.5em .3em;white-space:nowrap;font:400 4.3cqw/1.6 'Amiri Quran','Scheherazade New',serif;color:#4c4d27;
+.cap{position:absolute;left:50%;top:54%;transform:translateX(-50%);display:flex;align-items:center;gap:1.1cqw;white-space:nowrap;margin:0;font:italic 400 2.5cqw/1 var(--eb);color:#5f6036;opacity:0;transition:opacity 1.4s}
+[dir=rtl] .cap{font:400 2.8cqw/1.3 var(--eb)}
+.bsm{position:absolute;left:50%;top:5.4%;transform:translateX(-50%);margin:0;padding:.5em .3em;white-space:nowrap;font:400 4.3cqw/1.6 'Amiri Quran','Scheherazade New',serif;color:#4c4d27;
   opacity:0;-webkit-mask:linear-gradient(to left,#000 46%,transparent 54%) 0 0/240% 100% no-repeat;mask:linear-gradient(to left,#000 46%,transparent 54%) 0 0/240% 100% no-repeat}
 .bsm.on{opacity:1;-webkit-mask-position:100% 0;mask-position:100% 0;transition:opacity .3s,-webkit-mask-position 2.1s cubic-bezier(.35,.1,.55,1),mask-position 2.1s cubic-bezier(.35,.1,.55,1)}
 .bsm.wd{-webkit-mask:none;mask:none}
-.cap::before,.cap::after{content:"";width:3.4cqw;border-top:1px solid #9a9a6a}
+.cap::before,.cap::after{content:"";width:4.6cqw;border-top:1px solid #9a9a6a}
 .cap.show{opacity:1}
 .next{position:absolute;left:50%;top:84.5%;transform:translate(-50%,0);z-index:5;border:0;background:none;cursor:pointer;color:#34331f;opacity:0;transition:opacity 1s;padding:10px 18px;-webkit-tap-highlight-color:transparent}
 .next[hidden]{display:none}
@@ -137,13 +160,22 @@ button{font:inherit;color:inherit}
 <section id="hero" aria-label="Enveloppe">
   <div class="stage" id="stage">
     <div class="zoom">
-      <video id="vid" src="media/opening.mp4" poster="media/poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
-      <img class="still" src="media/envelope.jpg" alt=""><img class="still-hd" id="still-hd" alt=""><img class="still-end" id="still-end" alt="">
+      <div class="env" id="env" aria-hidden="true">
+        <img class="e-lil" src="media/op-lilies.webp" alt="">
+        <img class="e-oflap" src="media/op-flap.webp" alt="">
+        <img class="e-obody" src="media/op-body.webp" alt="">
+        <div class="e-pk"><div class="card vcard" id="vcard" data-frame>
+          <p class="verse" id="verse" lang="ar" dir="rtl">﴿وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً﴾</p>
+          <p class="cap" id="cap" data-i18n="ref">Sourate Ar-Rûm, verset 21</p>
+        </div></div>
+        <img class="e-front" src="media/op-front.webp" alt="">
+        <img class="e-bq" src="media/op-bouquet.webp" alt="">
+        <div class="e-closed"><img class="e-cbody" src="media/env-closed-body.webp" alt=""><img class="e-cflap" src="media/env-closed-flap.webp" alt=""><img class="e-cfull" src="media/env-closed.webp" alt=""></div>
+      </div>
       <p class="et t1" data-i18n="from">Une Lettre de</p>
       <p class="et t2" data-i18n-html="names">Hadi <b>&amp;</b> Malak</p>
       <p class="et t3" data-i18n="open">Ouvre l’Invitation</p>
       <p class="bsm" id="bsm" lang="ar" dir="rtl" aria-label="بسم الله الرحمن الرحيم">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-      <p class="cap" id="cap" data-i18n="ref">Sourate Ar-Rûm, verset 21</p>
     </div>
     <button class="next" id="next" type="button" hidden aria-label="Continuer"><svg viewBox="0 0 30 46" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2v40M4 31l11 12 11-12"/></svg></button>
   </div>
@@ -194,7 +226,7 @@ main{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:10px 18px
 .js .inv .rule{transform:scaleX(0);transition:transform .5s ease}
 .js .inv .rule.on{transform:none}
 .couple{display:grid;gap:0;font:400 32px/1.25 var(--script)}
-.couple b{font:400 24px/1.1 var(--script)}
+.couple b{font:italic 400 22px/1.1 var(--amp)}
 [dir=rtl] .couple{font:600 22px/2.1 var(--script)}
 .badge{position:absolute;left:-7%;bottom:-15%;width:53%;z-index:3;container-type:inline-size;filter:drop-shadow(0 10px 12px rgba(40,40,10,.35))}
 .js .invw .badge{opacity:0;transform:translate(0,90px) rotate(-14deg);transition:opacity .8s ease .15s,transform 1.4s cubic-bezier(.2,.75,.22,1) .15s}
@@ -202,9 +234,9 @@ main{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:10px 18px
 [dir=rtl] .badge{left:auto;right:-5%}
 [dir=rtl] .bdate{font:400 10.5cqw/1 var(--naskh);letter-spacing:.02em}
 [dir=rtl] .cap2,[dir=rtl] .par .cap2,[dir=rtl] .cer .cap2,[dir=rtl] .count .cap2,[dir=rtl] .love .lv1{letter-spacing:0}   /* spacing letters apart breaks Arabic joins */
-[dir=rtl] .couple b{font:400 34px/1.2 var(--amp)}
+[dir=rtl] .couple b{font:italic 400 21px/1.3 var(--amp)}
 .badge>img{width:100%}
-.bdate{position:absolute;left:53%;top:30.5%;transform:translate(-50%,-50%) rotate(7.5deg);margin:0;white-space:nowrap;font:italic 400 10cqw/1 var(--bask);color:#efe9cf;direction:ltr;text-shadow:0 1px 1px rgba(20,20,5,.35)}
+.bdate{position:absolute;left:50%;top:31%;transform:translate(-50%,-50%);margin:0;white-space:nowrap;font:italic 400 10cqw/1 var(--bask);color:#efe9cf;direction:ltr;text-shadow:0 1px 1px rgba(20,20,5,.35)}
 .badge .hd{position:absolute;inset:0;width:100%;pointer-events:none;opacity:0}
 .js .badge .hd-l{transform:translateX(-3.4%)}
 .js .badge .hd-r{transform:translateX(6.4%)}
@@ -234,10 +266,10 @@ html:not(.js) .badge .hd{opacity:1;transform:none}
 .place{display:flex;gap:1.6cqw;align-items:center;justify-content:center;margin-top:1.2cqw;font:italic 400 3.6cqw/1.3 var(--eb)}
 [dir=rtl] .place{font-size:3.5cqw;line-height:1.5}
 .place svg{width:3.8cqw;height:3.8cqw;flex:none;color:var(--ink)}
-.acts{position:relative;width:min(60%,270px);margin:2px 0 0 19%;aspect-ratio:300/160;--r:-1deg;z-index:3}
-[dir=rtl] .acts{margin:-4px 20% 0 0}
-.acts>svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 12px rgba(40,40,10,.35))}
-.acts nav{position:absolute;inset:16% 14%;display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;gap:6px}
+.acts{position:relative;width:min(70%,300px);margin:6px 0 0 15%;aspect-ratio:900/741;--r:-1deg;z-index:3}
+[dir=rtl] .acts{margin:2px 15% 0 0}
+.acts>.cl{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 8px 12px rgba(40,40,10,.3))}
+.acts nav{position:absolute;inset:21% 13% 19%;display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;gap:6px}
 .acts a{color:#efe9d1;text-decoration:none;display:grid;justify-items:center;gap:3px;font:italic 400 11.5px/1.2 var(--eb);text-align:center;min-height:44px;padding:2px}
 [dir=rtl] .acts a{font-size:12.5px;line-height:1.45}
 .acts a svg{width:22px;height:22px}
@@ -291,15 +323,14 @@ html:not(.js) .rollw{display:none}
 .js .prog.unrolled .rollw,.js .prog.unrolled .rollw.rb{opacity:0;transition:opacity .35s}
 
 /* dress code (your composition, with French / Arabic labels laid on top) */
-.dcomp{position:relative;aspect-ratio:1190/1330;margin:0 -8px;container-type:inline-size}
-.dpic{position:absolute;inset:0;-webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 3%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 3%,#000 94%,transparent);mask-composite:intersect}
+.dcomp{position:relative;aspect-ratio:1103/1280;margin:0 -8px;container-type:inline-size}
+.dpic{position:absolute;inset:0;-webkit-mask-image:linear-gradient(to right,transparent,#000 2%,#000 98%,transparent),linear-gradient(transparent,#000 2%,#000 98%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 2%,#000 98%,transparent),linear-gradient(transparent,#000 2%,#000 98%,transparent);mask-composite:intersect}
 .dpic img,.live{position:absolute;inset:0;width:100%;height:100%}
-.note{position:absolute;left:4.5%;top:30.5%;width:42%;height:24.5%;padding:0 4%;display:grid;place-items:center;transform:rotate(-8deg);-webkit-backface-visibility:hidden;backface-visibility:hidden;outline:1px solid transparent;
-  box-shadow:0 0 0 .6px rgba(95,85,55,.2),0 1px 1px rgba(70,60,30,.12),0 10px 16px -8px rgba(70,60,30,.35);z-index:2}
+/* the cards are part of the picture: only their words are laid on them */
+.note{position:absolute;left:4.85%;top:28%;width:44.06%;height:26.4%;padding:0 5%;display:grid;place-items:center;transform:rotate(-9.7deg);z-index:2}
 .note p{font:400 clamp(10px,2.95cqw,14px)/1.5 var(--eb)}
 [dir=rtl] .note p{font-size:clamp(11px,3.4cqw,15px);line-height:1.7}
-.plaque{position:absolute;left:20%;top:57%;width:37%;height:23%;display:grid;place-items:center;transform:rotate(-6deg);filter:drop-shadow(0 8px 10px rgba(30,30,10,.38));z-index:3}
-.plaque svg{position:absolute;inset:0;width:100%;height:100%}
+.plaque{position:absolute;left:22.4%;top:55.4%;width:36.8%;height:23.4%;display:grid;place-items:center;z-index:3}
 .plaque span{position:relative;font:400 clamp(19px,6.3cqw,31px)/1.1 var(--script);color:#efe9cb;text-align:center;padding:0 7%}
 [dir=rtl] .plaque span{font:600 clamp(15px,4.6cqw,21px)/1.9 var(--script)}
 
@@ -407,8 +438,9 @@ html:not(.js) .cloth{display:none}
 /* closing: "Avec amour" and the monogram drawn on dark olive */
 .love{position:relative;z-index:2;text-align:center;color:#ece3c8;padding:250px 20px max(130px,calc(env(safe-area-inset-bottom,0px) + 110px));
   background:radial-gradient(70% 30% at 22% 62%,rgba(255,245,210,.045),transparent 70%),radial-gradient(60% 26% at 78% 80%,rgba(0,0,0,.14),transparent 70%),radial-gradient(80% 20% at 60% 50%,rgba(255,240,200,.03),transparent 70%),
-  linear-gradient(var(--bg) 0,#f1e1c8 90px,#e3d5bb 170px,#c9bba0 230px,#ab9d80 270px,#7f7657 320px,#49482a 410px,#353418 590px,#333218)}
-.love::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(img/grain.webp) 0 0/240px 240px repeat;mix-blend-mode:soft-light;opacity:.85}
+  linear-gradient(rgba(248,231,207,0) 0,rgba(236,214,178,.5) 120px,rgba(212,190,150,.85) 190px,#bba67e 240px,#9a8a62 280px,#77703f 330px,#4b4a26 420px,#363516 590px,#333218)}   /* the paper warms and darkens into olive */
+.love::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(img/grain.webp) 0 0/240px 240px repeat;mix-blend-mode:soft-light;opacity:.85;
+  -webkit-mask-image:linear-gradient(transparent 200px,#000 380px);mask-image:linear-gradient(transparent 200px,#000 380px)}   /* the grain only where it is green */
 .love .lv1{font:500 14px var(--eb);text-transform:uppercase;letter-spacing:.32em}
 .love .lv2{font:400 46px/1.2 var(--script);margin-top:4px}
 [dir=rtl] .love .lv1:empty{display:none}
@@ -463,7 +495,7 @@ de leurs enfants</p>
         <p class="couple"><span class="ty" data-g="5" data-i18n="g">Hadi Koteich</span><b class="ty" data-g="6" data-i18n="amp">&amp;</b><span class="ty" data-g="7" data-i18n="b">Malak Khalil</span></p>
       </div>
       <div class="badge" id="badge">
-        <img src="img/badge2.webp" alt="">
+        <img src="img/seal.webp" alt="">
         <p class="bdate ty" data-g="8">16.01.2027</p>
         <img class="hd thr" src="img/thread.webp" alt=""><img class="hd hd-l" src="img/hand-l.webp" alt=""><img class="hd hd-r" src="img/hand-r.webp" alt="">
       </div>
@@ -481,12 +513,7 @@ de leurs enfants</p>
       </div>
     </div>
     <div class="acts rv">
-      <svg viewBox="0 0 300 160" aria-hidden="true">
-        <defs><radialGradient id="emb" gradientUnits="userSpaceOnUse" cx="140" cy="55" r="170"><stop offset="0" stop-color="#6a6e32"/><stop offset="1" stop-color="#50531f"/></radialGradient></defs>
-        <path fill="#464a1b" d="M182.2 24.0L180.4 19.7L178.3 16.1L175.7 12.8L172.2 9.3L168.9 6.7L164.5 4.3L160.7 2.7L155.8 1.5L152.5 1.1L149.2 1.0L143.4 1.7L137.8 3.3L132.5 5.8L127.8 9.3L123.7 13.4L120.4 18.2L117.8 24.0L116.4 20.7L114.7 17.8L112.8 15.1L110.0 12.0L107.6 9.7L104.9 7.7L102.0 6.0L98.2 4.3L95.1 3.2L91.8 2.5L87.7 2.0L84.3 2.0L81.0 2.4L76.9 3.2L73.8 4.3L70.7 5.6L67.8 7.3L64.4 9.7L61.4 12.6L58.7 15.7L56.4 19.2L54.9 22.2L53.5 26.1L52.5 30.0L41.2 30.0L37.8 30.3L32.9 31.2L28.2 32.9L23.1 35.7L19.2 38.8L15.2 43.1L12.4 47.2L10.6 51.0L9.2 54.9L8.4 59.0L8.0 63.2L8.2 67.3L8.8 71.4L10.0 75.5L12.0 80.0L10.3 83.8L9.0 87.7L8.3 91.8L8.0 96.0L8.2 99.3L8.8 103.4L10.0 107.5L11.6 111.3L14.7 116.3L18.6 120.6L23.1 124.3L28.2 127.1L32.9 128.8L37.8 129.7L41.2 130.0L52.5 130.0L54.0 135.5L56.4 140.8L59.7 145.6L63.8 149.7L68.5 153.2L73.8 155.7L79.4 157.3L85.2 158.0L91.0 157.6L95.9 156.5L100.5 154.7L104.9 152.3L109.4 148.6L112.8 144.9L115.6 140.8L117.8 136.0L119.6 140.3L121.7 143.9L124.3 147.2L127.8 150.7L131.8 153.7L135.5 155.7L139.3 157.3L143.4 158.3L149.2 159.0L155.0 158.6L160.7 157.3L163.8 156.1L166.8 154.6L169.6 152.8L172.2 150.7L176.3 146.6L179.6 141.8L182.2 136.0L184.8 141.5L188.3 146.2L192.4 150.3L197.2 153.6L202.5 156.0L205.7 157.0L209.0 157.6L214.8 158.0L220.6 157.3L225.5 156.0L230.0 154.0L234.3 151.3L238.0 148.0L241.3 144.3L244.0 140.0L246.0 135.5L247.5 130.0L260.5 129.9L264.6 129.3L267.9 128.5L271.8 127.1L275.5 125.2L279.6 122.3L282.6 119.4L285.8 115.6L288.4 111.3L290.3 106.7L291.5 101.8L292.0 96.8L291.6 91.0L290.3 85.3L288.0 80.0L290.0 75.5L291.2 71.4L291.8 67.3L292.0 63.2L291.7 59.8L291.2 56.6L290.3 53.3L289.1 50.2L287.6 47.2L285.8 44.4L283.7 41.8L281.4 39.4L278.3 36.7L274.8 34.4L271.0 32.6L267.1 31.2L263.8 30.5L260.5 30.1L247.5 30.0L246.0 24.5L244.0 20.0L240.8 15.1L237.4 11.4L233.6 8.2L228.5 5.3L223.9 3.5L219.0 2.4L213.2 2.0L207.4 2.7L202.5 4.0L197.2 6.4L192.4 9.7L188.8 13.2L186.7 15.7L184.8 18.5Z"/>
-        <path fill="url(#emb)" d="M52.8 34.0L39.8 34.1L35.4 34.7L31.2 36.0L26.6 38.3L23.0 40.8L19.8 43.9L17.1 47.3L14.6 51.8L12.7 57.4L12.0 63.3L12.2 67.7L12.9 71.3L14.0 74.8L15.7 78.6L16.0 79.9L15.7 81.4L14.3 84.5L13.3 87.3L12.2 92.3L12.1 98.2L13.1 104.0L15.2 109.5L18.3 114.5L20.3 116.7L23.0 119.2L27.9 122.5L31.9 124.2L36.9 125.6L41.3 126.0L52.8 126.0L54.0 126.3L55.0 126.8L56.3 128.5L57.5 133.4L59.2 137.5L61.1 140.7L63.3 143.6L65.9 146.2L69.3 148.9L73.2 151.1L77.3 152.7L83.1 153.9L88.2 153.9L94.0 152.9L99.5 150.8L103.3 148.5L107.2 145.2L109.2 143.0L111.3 140.0L114.7 133.5L116.1 132.4L117.9 132.0L119.6 132.4L121.0 133.5L124.3 140.4L127.8 145.1L131.0 148.2L134.6 150.7L139.9 153.2L144.9 154.6L150.0 155.0L155.9 154.4L159.4 153.5L162.8 152.1L166.7 149.9L169.6 147.7L172.2 145.1L174.9 141.7L176.8 138.5L179.1 133.5L180.5 132.3L182.2 132.0L183.9 132.4L185.3 133.5L188.7 140.0L192.3 144.7L195.5 147.7L199.2 150.1L203.9 152.2L209.6 153.7L215.5 154.0L220.6 153.3L224.8 152.0L228.8 150.1L232.5 147.7L236.2 144.1L238.9 140.7L240.8 137.5L242.5 133.4L243.7 128.5L244.3 127.5L245.1 126.8L246.0 126.3L247.2 126.0L258.7 126.0L262.4 125.7L267.4 124.5L272.1 122.5L277.0 119.2L281.2 115.0L284.5 110.1L286.7 104.7L287.9 98.9L287.9 93.1L286.7 87.3L285.7 84.5L284.3 81.4L284.0 79.9L284.3 78.5L286.2 74.1L287.3 70.6L287.9 66.2L287.9 61.8L287.4 58.1L286.2 53.9L284.8 50.5L282.9 47.3L280.2 43.9L276.5 40.3L272.8 37.9L268.1 35.8L264.6 34.7L260.9 34.1L247.3 34.0L245.3 33.3L244.4 32.6L243.8 31.6L242.5 26.6L240.8 22.5L238.9 19.3L236.7 16.4L233.6 13.3L230.0 10.7L226.8 8.9L222.7 7.3L216.9 6.1L211.1 6.1L206.0 7.1L200.5 9.2L196.1 11.9L192.8 14.8L190.8 17.0L188.7 20.0L185.3 26.5L183.8 27.7L182.1 28.0L180.4 27.6L179.0 26.5L175.7 19.6L172.2 14.9L169.0 11.8L165.4 9.3L160.1 6.8L155.1 5.4L150.0 5.0L144.1 5.6L140.6 6.5L137.2 7.9L134.0 9.7L130.4 12.3L127.8 14.9L125.1 18.3L123.2 21.5L120.9 26.5L119.6 27.6L117.8 28.0L116.2 27.7L114.9 26.8L114.2 25.8L112.1 21.2L109.2 17.0L105.6 13.3L101.4 10.3L96.8 8.0L91.9 6.6L86.7 6.0L81.6 6.3L76.6 7.5L72.5 9.2L68.7 11.5L64.8 14.8L61.9 18.1L59.5 21.9L57.5 26.6L56.3 31.5L55.7 32.5L54.9 33.2L54.0 33.7Z"/>
-        <path fill="none" stroke="#e9e3c8" stroke-width=".9" opacity=".45" d="M54.0 39.9L40.2 40.1L36.7 40.6L33.4 41.6L29.7 43.4L26.8 45.4L23.8 48.3L21.7 51.2L19.8 54.8L18.9 57.6L18.3 60.5L18.1 65.8L18.9 70.4L19.8 73.2L21.5 77.0L22.0 80.1L21.6 82.8L19.2 88.5L18.2 93.1L18.1 98.4L19.2 103.5L21.1 107.8L23.8 111.7L27.7 115.3L31.7 117.7L35.6 119.1L39.6 119.9L54.1 120.1L56.4 120.8L58.4 121.9L60.2 123.5L61.4 125.4L64.1 133.7L65.7 136.8L67.8 139.7L70.3 142.2L73.7 144.6L76.8 146.2L80.2 147.3L84.8 148.0L89.5 147.7L93.5 146.8L97.8 144.9L101.7 142.2L104.6 139.2L106.9 135.8L109.3 130.7L111.0 128.6L112.6 127.5L114.3 126.6L116.2 126.1L117.9 126.0L119.9 126.2L121.8 126.8L123.5 127.7L124.8 128.8L126.5 130.9L128.8 136.3L131.1 139.8L133.9 142.8L137.7 145.6L141.9 147.6L145.9 148.6L150.6 149.0L154.7 148.5L157.5 147.8L160.3 146.7L162.8 145.3L165.2 143.6L167.8 141.1L170.0 138.3L171.7 135.3L173.4 131.1L175.0 129.0L176.7 127.6L178.5 126.7L180.3 126.1L182.3 126.0L184.3 126.2L185.9 126.7L187.4 127.5L189.0 128.6L190.7 130.7L193.1 135.8L195.4 139.2L198.8 142.6L202.2 144.9L205.9 146.6L210.5 147.7L215.2 148.0L219.3 147.4L222.6 146.4L226.3 144.6L229.7 142.2L232.2 139.7L234.3 136.8L235.9 133.7L238.6 125.4L239.8 123.6L241.6 121.9L243.9 120.7L246.3 120.1L258.6 120.0L262.1 119.6L265.5 118.8L268.8 117.4L273.2 114.6L276.9 110.8L279.4 106.8L281.3 101.8L282.0 97.2L281.7 92.5L280.6 87.9L278.4 82.8L278.0 79.9L278.5 77.0L280.4 72.6L281.4 69.3L281.9 65.8L281.9 62.2L281.4 58.7L280.6 55.9L279.2 52.7L277.6 50.2L275.0 47.0L272.3 44.7L268.8 42.6L265.5 41.2L262.7 40.5L259.8 40.1L246.2 39.9L244.0 39.4L242.0 38.4L240.2 36.8L238.7 34.8L237.9 33.0L237.0 29.0L235.9 26.3L234.3 23.2L232.2 20.3L229.7 17.8L226.3 15.4L223.2 13.8L219.8 12.7L215.2 12.0L210.5 12.3L205.9 13.4L202.2 15.1L198.3 17.8L195.4 20.8L193.1 24.2L190.7 29.3L189.0 31.4L187.4 32.5L185.9 33.3L184.0 33.9L182.1 34.0L180.1 33.8L178.2 33.2L176.5 32.3L175.2 31.2L173.5 29.1L171.2 23.7L168.9 20.2L165.7 16.8L162.3 14.4L158.1 12.4L154.1 11.4L149.4 11.0L145.3 11.5L142.5 12.2L139.7 13.3L137.2 14.7L134.8 16.4L132.2 18.9L130.0 21.7L128.3 24.7L126.6 28.9L125.0 31.0L123.5 32.3L121.5 33.3L119.7 33.9L117.7 34.0L116.0 33.9L114.1 33.3L112.4 32.4L110.8 31.2L109.2 29.1L107.2 24.7L104.9 21.2L102.1 18.2L98.8 15.7L95.2 13.8L90.7 12.5L86.6 12.0L82.5 12.3L78.5 13.2L74.7 14.8L71.7 16.7L68.6 19.5L66.0 22.7L64.3 25.7L63.2 28.5L62.1 32.8L61.3 34.8L60.1 36.6L58.4 38.1L56.3 39.3Z"/>
-      </svg>
+      <img class="cl" src="img/cloud.webp" alt="">
       <nav>
         <a id="maps" href="https://www.google.com/maps/search/?api=1&amp;query=L%27Escapade%20Assinie%20Km%2012%20C%C3%B4te%20d%27Ivoire" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span data-i18n="maps">Ouvrir dans Google Maps</span></a>
         <i></i>
@@ -522,10 +549,9 @@ de leurs enfants</p>
 
   <section class="sec" id="dress" aria-label="Code vestimentaire">
     <div class="dcomp rv">
-      <div class="dpic"><img id="dress-img" src="img/dress-base.jpg" alt="Arums et croquis d’une robe et d’un costume"></div>
-      <div class="card note"><p data-i18n="style">Votre style, vos envies… et votre plus beau sourire !</p></div>
+      <div class="dpic"><img id="dress-img" src="img/dress-new.jpg" alt="Arums et croquis d’une robe et d’un costume"></div>
+      <div class="note"><p data-i18n="style">Votre style, vos envies… et votre plus beau sourire !</p></div>
       <div class="plaque">
-        <svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path d="M42 10Q200-4 358 10Q358 38 390 42Q404 150 390 258Q358 262 358 290Q200 304 42 290Q42 262 10 258Q-4 150 10 42Q42 38 42 10Z" fill="#4f5320"/><path d="M42 10Q200-4 358 10Q358 38 390 42Q404 150 390 258Q358 262 358 290Q200 304 42 290Q42 262 10 258Q-4 150 10 42Q42 38 42 10Z" fill="none" stroke="#e8e2c6" stroke-opacity=".42" stroke-width="3" transform="translate(200 150) scale(.93 .9) translate(-200 -150)"/></svg>
         <span data-i18n="dress">Code vestimentaire</span>
       </div>
     </div>
@@ -638,8 +664,6 @@ const EVENT_UTC=Date.UTC(2027,0,16,15,30);      /* 16 Jan 2027, 15:30 in Côte d
 const CFG=window.INVITE_CONFIG||{};              /* config.js, generated at deploy time (see README) */
 const LIVE=!!(window.RSVP&&RSVP.isEndpoint(CFG.rsvpEndpoint)); /* false = mockup: replies are not sent */
 const ZOOM_MS=1150;                              /* closed envelope -> whole envelope, as in the original */
-const BSM_AT=3.2;                                 /* second of the film where the Basmala is written, before the verse */
-const CAPTION_AT=12.2;                           /* second of the opening film where the verse reference appears */
 
 /* ---------- texts ---------- */
 const AR={
@@ -774,7 +798,7 @@ $('#b-ar').addEventListener('click',e=>{e.stopPropagation();setLang('ar')});
 const s1=new Audio('audio/son1.mp3'),s2=new Audio('audio/son2.mp3');
 s1.preload=s2.preload='auto';s2.loop=true;
 const LOOP1=[1.84,13.96];                         /* sound 1 repeats this part seamlessly (after its 1 s of silence and its short intro) */
-let muted=false,track=null,fading=null,fadeT=0,raf=0,armed=false,yielded=false,vidWas=false;
+let muted=false,track=null,fading=null,fadeT=0,raf=0,armed=false,yielded=false;
 const sb=$('#snd');
 const chan=('BroadcastChannel' in window)?new BroadcastChannel('hm-invitation-sound'):null;   /* invitation open twice (link tapped again): only one plays */
 function stopEl(a){try{a.pause()}catch(e){}try{a.volume=1}catch(e){}}
@@ -806,8 +830,8 @@ function setSndLabel(){sb.setAttribute('aria-label',MSG[lang][muted?'unmute':'mu
 sb.addEventListener('click',()=>{muted=!muted;[s1,s2].forEach(a=>a.muted=muted);setSndLabel();if(!muted){yielded=false;sync()}});
 function silence(){clearInterval(fadeT);fading=null;[s1,s2].forEach(stopEl)}
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){silence();if(!vid.paused){vid.pause();vidWas=true}}
-  else{yielded=false;sync();if(vidWas){vidWas=false;if(!vid.ended)try{const p=vid.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
+  if(document.hidden) silence();
+  else{yielded=false;sync()}
 });
 addEventListener('pagehide',silence);
 addEventListener('pageshow',e=>{if(e.persisted){yielded=false;sync()}});   /* page brought back from the browser's memory */
@@ -818,55 +842,68 @@ if('mediaSession' in navigator){try{
 }catch(e){}}
 
 /* ---------- part 1 -> 2 : tap the closed envelope ---------- */
-const closed=$('#closed'),stage=$('#stage'),vid=$('#vid'),nx=$('#next'),cap=$('#cap'),bsm=$('#bsm');
+const closed=$('#closed'),stage=$('#stage'),nx=$('#next'),cap=$('#cap'),bsm=$('#bsm'),verse=$('#verse');
 function writeBsm(){if(bsm.classList.contains('on'))return;bsm.classList.add('on');setTimeout(()=>bsm.classList.add('wd'),reduced?0:2300)   /* 'wd' (written): .done is the reply form's thank-you */}
+/* the verse is written word by word, right to left, like a pen */
+const vws=(()=>{const t=verse.textContent.trim();verse.textContent='';const out=[];
+  t.split(' ').forEach((w,i)=>{if(i)verse.append(' ');const sp=document.createElement('span');sp.className='vw';sp.textContent=w;verse.append(sp);out.push(sp)});return out})();
+function writeVerse(){
+  return new Promise(res=>{let i=0;(function step(){
+    if(i>=vws.length) return res();
+    const c=vws[i++],n=Math.max(2,c.textContent.replace(/[\u064B-\u065F\u0670\u0640\uFD3E\uFD3F]/g,'').length),d=reduced?0:Math.round(n*92);
+    c.style.setProperty('--d',d+'ms');c.classList.add('on');setTimeout(()=>c.classList.add('wd'),d+80);setTimeout(step,d*.9)})()});
+}
 let opened=false,went=false,shown=false;
 function finish(){
   if(shown) return; shown=true;
-  stage.classList.add('ended');
+  stage.classList.add('ended','s-flap','s-open','s-flowers','s-card');
+  vws.forEach(c=>c.classList.add('on','wd'));
   cap.classList.add('show'); writeBsm();
   if(!smoke.classList.contains('on')){setSmoke(.5,.28);smoke.classList.add('on')}
   nx.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>nx.classList.add('show')));
 }
-function startFilm(){
-  stage.classList.add('film');
-  stillEnd.onload=()=>stillEnd.classList.add('ok');stillEnd.src='media/opened-hd.webp';
-  try{const p=vid.play(); if(p&&p.catch) p.catch(()=>setTimeout(finish,600))}catch(e){setTimeout(finish,600)}
+/* the opening, after the camera has pulled back: flap, flowers, Basmala, card, verse */
+const step=(cls,ms)=>new Promise(r=>setTimeout(()=>{if(cls)stage.classList.add(cls);r()},reduced?0:ms));
+async function openScene(){
+  stage.classList.add('film');                                  /* the texts of the closed envelope fade */
   setTimeout(()=>$('#lang').classList.add('off'),2600);
-  setTimeout(finish,15500);   /* safety net if the film cannot play */
+  try{document.fonts&&document.fonts.load('400 20px "Amiri Quran"','وَمِنْ')}catch(e){}
+  await step('s-flap',80);                                      /* the flap lifts and folds back */
+  await step('s-open',1200);
+  await step('s-flowers',0);                                    /* lilies rise, the bouquet appears */
+  setTimeout(writeBsm,reduced?0:700);                           /* Basmala, just before the verse */
+  await step('s-card',1500);                                    /* the card rises from the envelope */
+  await step(null,1900);
+  await writeVerse();
+  cap.classList.add('show'); setSmoke(.5,.28); smoke.classList.add('on');   /* verse written: the smoke rises little by little */
+  await step(null,900); finish();
 }
 function openEnv(){
   if(opened) return; opened=true;
   s1.currentTime=0; switchTo(s1);           /* sound 1 starts with 1 s of silence: the music comes in as the zoom ends */
   closed.classList.add('out'); setTimeout(()=>closed.hidden=true,400);
   stage.classList.add('opened'); root.classList.add('envopen');
-  setTimeout(startFilm,reduced?0:ZOOM_MS);
+  ['media/op-flap.webp','media/op-body.webp','media/op-front.webp','media/op-lilies.webp','media/op-bouquet.webp'].forEach(u=>{const i=new Image();i.src=u});
+  setTimeout(openScene,reduced?0:ZOOM_MS);
+  setTimeout(finish,reduced?50:19000);   /* safety net */
 }
-/* the closed envelope: the whole envelope, sharp, large in the middle of the screen (phone: wider than the screen, edges top and bottom crisp) */
-const stillHd=$('#still-hd'),stillEnd=$('#still-end');
+/* the closed envelope: large in the middle of the screen, on the paper background (phone: wider than the screen, as in the reference) */
 function fit(){
   if(opened) return;
   const wide=innerWidth>=700&&innerWidth/innerHeight>.75;
   root.classList.toggle('wide',wide);
   const z=$('.zoom').style;
-  if(!stillHd.src){stillHd.onload=()=>{stillHd.classList.add('ok');root.classList.add('hdok')};stillHd.src='media/envelope-hd.webp'}
-  const r=stage.getBoundingClientRect(),ew=.68125*r.width,eh=.25605*r.height;
-  const k=wide?Math.min(innerHeight*.84/eh,innerWidth*.88/ew,1080/ew)   /* at most 1080 px wide: the photo has no more detail than that */
-              :Math.min(innerWidth*1.42/ew,innerHeight*.58/eh);
+  const r=stage.getBoundingClientRect(),ew=.7403*r.width,eh=.2655*r.height,ox=.4961,oy=.5913;   /* the closed envelope, in the stage */
+  const k=wide?Math.min(innerHeight*.72/eh,innerWidth*.8/ew,780/ew)   /* no wider than the picture itself (767 px) */
+              :Math.min(innerWidth*1.48/ew,innerHeight*.53/eh);
   z.setProperty('--z0',k.toFixed(3));
-  z.setProperty('--ox','51.528%');z.setProperty('--oy','61.045%');           /* centre of the envelope */
-  z.setProperty('--tx',(innerWidth/2-(r.left+.51528*r.width)).toFixed(1)+'px');
-  z.setProperty('--ty',(innerHeight/2-(r.top+.61045*r.height)).toFixed(1)+'px');
+  z.setProperty('--ox',(ox*100).toFixed(3)+'%');z.setProperty('--oy',(oy*100).toFixed(3)+'%');
+  z.setProperty('--tx',(innerWidth/2-(r.left+ox*r.width)).toFixed(1)+'px');
+  z.setProperty('--ty',(innerHeight/2-(r.top+oy*r.height)).toFixed(1)+'px');
 }
 fit(); addEventListener('resize',fit);
 closed.addEventListener('click',openEnv);
 closed.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openEnv()}});
-vid.addEventListener('timeupdate',()=>{
-  if(vid.currentTime>=BSM_AT&&!bsm.classList.contains('on')) writeBsm();
-  if(vid.currentTime>=CAPTION_AT&&!cap.classList.contains('show')){cap.classList.add('show');setSmoke(.5,.28);smoke.classList.add('on')}   /* verse written: the smoke rises little by little */
-});
-vid.addEventListener('ended',finish);
-vid.addEventListener('error',()=>{if(opened) finish()});
 
 /* ---------- part 3 : the arrow -> smoke, sound 2, on to the invitation ---------- */
 const smoke=$('#smoke');
@@ -981,29 +1018,44 @@ function loop(fps,draw,active){       /* draws at most `fps` times a second, onl
 }
 /* smoke: soft white wisps that rise and fade over the whole screen, a little slower than the page scrolls */
 (function smokeGL(){
+  /* the white smoke: the client's smoke picture (img/smoke-wisps.webp, looping upwards), in a few layers that rise at
+     different speeds and sway a little; K (0..1) says how much smoke there is */
   const box=$('#smoke'); if(reduced){box.remove();return}
   const cv=document.createElement('canvas'); box.append(cv);
-  const G=glSetup(cv,'uniform vec2 R;uniform float T,S,K;'+NOISE+`
+  const G=glSetup(cv,'uniform sampler2D X;uniform vec2 R;uniform float T,S,K,A;'+NOISE+`
+  float layer(vec2 uv,float cx,float w,float sp,float ph){
+    vec2 st=vec2((uv.x-cx)/w+.5,uv.y*(R.y/R.x)*A/w);          /* the picture keeps its proportions */
+    st.y=fract(st.y-T*sp+ph);                                    /* and rises */
+    return texture2D(X,vec2(st.x,1.-st.y)).a;
+  }
   void main(){
-    vec2 uv=vec2(v.x*R.x/R.y,1.-v.y);
-    vec2 p=uv*1.7+vec2(0.,S);
-    float t=T*.04;
-    vec2 q=vec2(fbm(p+vec2(0.,-t)),fbm(p+vec2(5.2,1.3)+vec2(t*.3,-t*.8)));
-    vec2 r=vec2(fbm(p+3.*q+vec2(1.7,9.2)+vec2(0.,-t*1.4)),fbm(p+3.*q+vec2(8.3,2.8)+vec2(0.,-t*1.1)));
-    float f=fbm(p+2.4*r+vec2(0.,-t*1.7));
-    float wisp=smoothstep(.6-.17*K,.95-.1*K,f+.18*r.x);
-    float dens=smoothstep(.42-.3*K,.8-.18*K,fbm(uv*.5+vec2(t*.2,-t*.5)+vec2(0.,S*.35)));
-    float a=wisp*dens*(.3+.42*K);
+    vec2 uv=vec2(v.x,1.-v.y);
+    float t=T*.05;
+    vec2 wob=vec2(fbm(uv*2.2+vec2(t,-t*.7)),fbm(uv*2.2+vec2(4.1,1.7)+vec2(-t*.6,-t)))-.5;
+    vec2 p=uv+wob*.06+vec2(0.,S*.12);
+    float a=layer(p,.30,.8,.018,.0)
+           +layer(p+vec2(0.,.31),.73,.74,.024,.37)*smoothstep(.3,.8,K)
+           +layer(p*vec2(1.,.8)+vec2(0.,.57),.52,.95,.013,.71)*smoothstep(.7,1.,K)*.8;
+    float fade=smoothstep(-.1,.3,uv.y+.2*K);                         /* a little thicker low on the screen */
+    a=min(1.,a*fade*(.18+.38*K*K));                                 /* K=1 (the arrow): abundant */
     gl_FragColor=vec4(vec3(a),a);
   }`,{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
   if(!G){box.remove();return}
-  const {gl,u}=G,uR=u('R'),uT=u('T'),uS=u('S'),uK=u('K');
-  const size=()=>{cv.width=Math.ceil(innerWidth/3);cv.height=Math.ceil(innerHeight/3);gl.viewport(0,0,cv.width,cv.height)};
+  const {gl,u}=G,uR=u('R'),uT=u('T'),uS=u('S'),uK=u('K'),uA=u('A');
+  const size=()=>{cv.width=Math.ceil(innerWidth/2);cv.height=Math.ceil(innerHeight/2);gl.viewport(0,0,cv.width,cv.height)};
   size();addEventListener('resize',size);
-  let offAt=0,kNow=0,kGoal=0,kRate=1,tPrev=0;
+  let offAt=0,kNow=0,kGoal=0,kRate=1,tPrev=0,ready=false;
   setSmoke=(k,rate)=>{kGoal=k;kRate=rate||1};
-  const check=loop(30,t=>{const dt=tPrev?Math.min(.1,t-tPrev):0;tPrev=t;kNow+=(kGoal-kNow)*Math.min(1,dt*kRate);
-    gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,t);gl.uniform1f(uS,-scrollY/innerHeight*1.0);gl.uniform1f(uK,kNow);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},
+  const img=new Image();
+  img.onload=()=>{
+    const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
+    [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));
+    try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)}catch(e){box.remove();return}
+    gl.uniform1f(uA,img.naturalWidth/img.naturalHeight);ready=true;check();
+  };
+  img.src='img/smoke-wisps.webp';
+  const check=loop(30,t=>{if(!ready)return;const dt=tPrev?Math.min(.1,t-tPrev):0;tPrev=t;kNow+=(kGoal-kNow)*Math.min(1,dt*kRate);
+    gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,t);gl.uniform1f(uS,-scrollY/innerHeight);gl.uniform1f(uK,kNow);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},
     ()=>box.classList.contains('on')||performance.now()-offAt<3000);
   new MutationObserver(()=>{if(!box.classList.contains('on'))offAt=performance.now();check();setTimeout(check,3100)}).observe(box,{attributes:true,attributeFilter:['class']});
 })();
@@ -1044,21 +1096,22 @@ livePic($('#island'),`void main(){
 livePic($('#dress-img'),`mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 void main(){
   vec2 q=v;
-  vec2 pv=vec2(.59,.47);
-  float wl=smoothstep(.43,.12,q.y)*smoothstep(.30,.40,q.x)*smoothstep(.88,.80,q.x);
+  /* the calla lilies sway from where their stems enter the drawing card; the note card next to them stays still */
+  vec2 pv=vec2(.568,.412);
+  float wl=smoothstep(.41,.12,q.y)*smoothstep(.33,.40,q.x)*smoothstep(.84,.78,q.x);
+  wl*=1.-smoothstep(.22,.245,q.y)*smoothstep(.505,.48,q.x);
   float th=(.022*sin(T*1.15)+.009*sin(T*2.3+1.)+.006*sin(T*1.9+q.x*9.))*wl;
   vec2 d=(q-pv)*vec2(A,1.); d=rot(th)*d; q=pv+d/vec2(A,1.);
-  /* the train of the dress: a slow wave runs along it towards its tip, which lifts and falls back;
-     the shoes stay put (the motion fades out smoothly around them, so no line is torn) */
-  float m=smoothstep(.484,.52,q.x)*smoothstep(.72,.62,q.x)*smoothstep(.79,.88,q.y)*smoothstep(.985,.95,q.y);
-  float keep=smoothstep(.02,.055,length((q-vec2(.556,.883))*vec2(A,1.)));
-  float s=smoothstep(.68,.505,q.x); s*=s;
+  /* the train of the dress: a slow wave runs along it towards its tip, which lifts and falls back; the shoes stay put */
+  float m=smoothstep(.50,.535,q.x)*smoothstep(.74,.65,q.x)*smoothstep(.80,.84,q.y)*smoothstep(.915,.89,q.y);
+  float keep=smoothstep(.022,.05,length((q-vec2(.551,.83))*vec2(A,1.)));
+  float s=smoothstep(.70,.515,q.x); s*=s;
   float ph=T*1.4-q.x*22.;
-  q.y+=(.0095*sin(ph)+.0022*sin(T*2.5-q.x*38.+.7))*m*s*keep;
-  q.x+=.0035*cos(ph+.4)*m*s*keep;
+  q.y+=(.0085*sin(ph)+.002*sin(T*2.5-q.x*38.+.7))*m*s*keep;
+  q.x+=.0032*cos(ph+.4)*m*s*keep;
   /* the bow tie flutters */
-  vec2 bc=vec2(.765,.591); vec2 bd=(q-bc)*vec2(A,1.);
-  float bw=smoothstep(.021,.011,length(bd));
+  vec2 bc=vec2(.7425,.549); vec2 bd=(q-bc)*vec2(A,1.);
+  float bw=smoothstep(.022,.011,length(bd));
   bd=rot((.27*sin(T*2.3)+.08*sin(T*5.3+1.))*bw)*bd; bd.x*=1.+.16*sin(T*4.6)*bw; q=bc+bd/vec2(A,1.);
   gl_FragColor=texture2D(X,q);
 }`);

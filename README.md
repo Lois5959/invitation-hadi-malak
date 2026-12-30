@@ -5,16 +5,27 @@ enveloppe fermée (sans son) → ouverture et verset (son 1, joué en boucle tan
 → flèche → faire-part, cérémonie, programme, dress code, information, formulaire de réponse, menu,
 compte à rebours en direct (son 2).
 
-Les animations reproduisent la vidéo de référence : enveloppe fermée sur un fond vert uni, qui recule, Basmala
-(بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ, police Amiri Quran) écrite de droite à gauche au-dessus de la carte juste avant le verset,
-texte du faire-part qui s'écrit (lettre par lettre en français, mot par mot de droite à gauche en arabe),
-date du sceau puis mains, enveloppe d'où sort la carte de la cérémonie (ses icônes grossissent un instant), eau de la fontaine,
-rouleau fermé au milieu de la carte, ruban qui se dénoue, puis deux rouleaux qui s'écartent vers le haut et le bas,
-tissu « Menu » qui se froisse légèrement puis s'envole vers la gauche, serveur qui apporte le cocktail, rondelle de citron
-qui tombe dans le verre, icônes du menu, monogramme tracé à la fin (cadre ovale, puis H en entier, puis M et arabesque,
-puis étincelle ; en arabe le même cadre avec les lettres arabes), fond vert final avec un grain de film.
-Fumée blanche : elle monte peu à peu dès la fin du verset, devient abondante au toucher de la flèche, reste bien présente
+Les animations reproduisent la vidéo de référence, à partir des images fournies par la cliente (plus de vidéo) :
+enveloppe fermée, plus large que l'écran du téléphone comme dans la référence (`media/env-closed*.webp`), qui recule, puis son rabat se lève et se replie
+derrière (`media/op-flap.webp`, `op-body.webp`, `op-front.webp`), les arums montent de derrière l'enveloppe et le bouquet
+apparaît (`op-lilies.webp`, `op-bouquet.webp`, découpés dans l'image « enveloppe + fleurs », fond ramené à la couleur
+de la page), la Basmala (police Amiri Quran) s'écrit de droite à gauche, la carte sort de l'enveloppe et le verset
+s'y écrit mot à mot, de droite à gauche ; puis la référence de la sourate et la flèche.
+Texte du faire-part qui s'écrit (lettre par lettre en français, mot par mot de droite à gauche en arabe), sceau à huit
+lobes (`img/seal.webp`) avec la date puis les mains, carte nuage pour « Google Maps / calendrier » (`img/cloud.webp`)
+dont les icônes grossissent un instant, eau de la fontaine, rouleau fermé au milieu de la carte puis ruban qui se dénoue
+et rouleaux qui s'écartent, code vestimentaire (`img/dress-new.jpg` : les cartes font partie de l'image, seuls leurs
+mots sont posés dessus ; arums, traîne et nœud papillon bougent), tissu « Menu » qui se froisse puis s'envole vers
+la gauche, serveur et cocktail, rondelle de citron qui tombe, monogramme tracé à la fin (H en entier, puis M ;
+en arabe le même cadre avec les lettres arabes), fond vert final avec un grain de film.
+Les anciens fichiers `media/opening.mp4`, `poster.jpg`, `envelope*.jpg/webp`, `opened-hd.webp`, `img/badge2.webp`,
+`img/dress-base.jpg` et `img/smoke0-4.webp` ne sont plus utilisés.
+Fumée blanche (image de la cliente `img/smoke-wisps.webp`, damier retiré, en plusieurs couches qui montent en boucle) :
+elle monte peu à peu dès la fin du verset, devient abondante au toucher de la flèche, reste bien présente
 sur toute la page, puis s'estompe quand « Avec amour » arrive à l'écran ; le monogramme ne se forme qu'une fois la fumée partie.
+Fond : le même papier ivoire chaud du début à la fin (`img/parchment.webp`, motif sans raccord de 512 px) ; les images
+posées directement sur la page (fleurs de l'ouverture, code vestimentaire) ont leur fond ramené à ce papier
+(chaque pixel × papier / ancien fond), pour qu'aucun rectangle ne se voie ; la fin passe du papier au vert olive.
 La page n'apparaît qu'une fois ses polices chargées (au plus 2,5 s), pour qu'aucun changement de police ne se voie.
 Les verres du programme trinquent ; les arums et la traîne de la robe bougent au vent ; les palmiers et l'eau de l'île bougent.
 La fumée et les images qui bougent sont dessinées en WebGL (2D, sans 3D) : si le téléphone ne le permet pas,
