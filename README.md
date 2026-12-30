@@ -29,6 +29,7 @@ sur toute la page, puis s'estompe quand « Avec amour » arrive à l'écran ; le
 Fond : le même papier ivoire chaud du début à la fin (`img/parchment.webp`, motif sans raccord de 512 px) ; les images
 posées directement sur la page (fleurs de l'ouverture, code vestimentaire) ont leur fond ramené à ce papier
 (chaque pixel × papier / ancien fond), pour qu'aucun rectangle ne se voie ; la fin passe du papier au vert olive.
+Cartes : ivoire crème (`--paper:#faf1e0`, texture `img/paper-ivory.jpg`), jamais blanc pur.
 La page n'apparaît qu'une fois ses polices chargées (au plus 2,5 s), pour qu'aucun changement de police ne se voie.
 Les verres du programme trinquent ; les arums et la traîne de la robe bougent au vent ; les palmiers et l'eau de l'île bougent.
 La fumée et les images qui bougent sont dessinées en WebGL (2D, sans 3D) : si le téléphone ne le permet pas,
