@@ -1008,7 +1008,7 @@ function makeCloth(){                                /* built on first use: the 
     vec2 d=(vec2(.46,.44)-p)*vec2(.42,.12);
     d.x+=.08*sin(p.y*5.5+1.+T*.7)*abs(p.x-.5)*2.;
     d.y+=.05*sin(p.x*5.+.3-T*.6)*abs(p.y-.5)*2.;
-    d.y-=.075*exp(-pow((p.x-.66)*5.5,2.))*smoothstep(.35,0.,p.y);
+    d.y-=.075*exp(-((p.x-.66)*5.5)*((p.x-.66)*5.5))*smoothstep(.35,0.,p.y);
     d+=.02*vec2(sin(p.y*11.+2.+T),sin(p.x*9.-T*.8));
     return d*C;
   }
@@ -1123,7 +1123,7 @@ function loop(fps,draw,active){       /* draws at most `fps` times a second, onl
       a+=(core*.7+core2+glow*.38)*pres*on;
     }
     a+=.5*K*smoothstep(.42,.85,fbm(vec2(uv.x*2.2,y*1.1-T*.05)));   /* a soft haze between the wisps */
-    float side=1.-.58*exp(-pow((uv.x-.5)/.24,2.));    /* lighter over the cards in the middle */
+    float side=1.-.58*exp(-((uv.x-.5)/.24)*((uv.x-.5)/.24))   /* x*x, not pow(): pow() of a negative number is undefined on computer graphics cards (white screen) */;    /* lighter over the cards in the middle */
     a=min(1.,a*side*(.26+.3*K+.24*K*K));               /* abundant at the arrow (K=1), present over the page */
     gl_FragColor=vec4(vec3(a),a);
   }`,{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
