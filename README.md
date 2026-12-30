@@ -10,7 +10,8 @@ enveloppe fermée, plus large que l'écran du téléphone comme dans la référe
 derrière (`media/op-flap.webp`, `op-body.webp`, `op-front.webp`), les arums montent de derrière l'enveloppe et le bouquet
 apparaît (`op-lilies.webp`, `op-bouquet.webp`, découpés dans l'image « enveloppe + fleurs », fond ramené à la couleur
 de la page), la carte (un peu de travers, ses écritures avec elle) sort de l'enveloppe, la Basmala (police Amiri Quran)
-s'y écrit de droite à gauche, puis le verset mot à mot, de droite à gauche ; puis la référence de la sourate et la flèche.
+s'y écrit de droite à gauche, puis le verset mot à mot, de droite à gauche (chaque mot sort d'une lumière dorée floue
+puis devient net et foncé, les mots suivants apparaissent déjà en transparence, comme dans le film d'origine) ; puis la référence de la sourate et la flèche.
 Texte du faire-part qui s'écrit (lettre par lettre en français, mot par mot de droite à gauche en arabe), sceau à huit
 lobes (`img/seal.webp`) avec la date puis les mains, carte nuage pour « Google Maps / calendrier » (`img/cloud.webp`)
 dont les icônes grossissent un instant, eau de la fontaine, rouleau fermé au milieu de la carte puis ruban qui se dénoue
