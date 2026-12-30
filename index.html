@@ -1109,45 +1109,36 @@ function loop(fps,draw,active){       /* draws at most `fps` times a second, onl
   document.addEventListener('visibilitychange',check);
   return check;
 }
-/* smoke: soft white wisps that rise and fade over the whole screen, a little slower than the page scrolls */
+/* smoke: a white vapour that evaporates, natural and discreet, more at the sides than in the centre */
 (function smokeGL(){
-  /* the white smoke: long thin wisps that rise in waves, mostly at the sides (as in the reference picture);
-     K (0..1) says how much smoke there is: more wisps, brighter */
+  /* the vapour rises slowly in a curling current, changes shape as it goes and dissolves (it "evaporates"):
+     a warped noise field drifting up, thinned out by slow patches that move at another speed.
+     K (0..1) says how much there is; even at K=1 it stays light (client, 30 Dec: "naturel et discret"). */
   const box=$('#smoke'); if(reduced){box.remove();return}
   const cv=document.createElement('canvas'); box.append(cv);
-  /* kept light for every graphics card: 10 wisps, cheap noise, and at most ~170 000 pixels drawn (the smoke is soft:
-     it is drawn small and scaled up). A heavy shader here made computer screens go white. */
-  const G=glSetup(cv,'uniform vec2 R;uniform float T,S,K;'+NOISE+`
-  float n2(vec2 p){return .62*n(p)+.38*n(p*2.03+7.1);}
+  /* kept light for every graphics card: 13 noise lookups a pixel, at most ~120 000 pixels drawn (the vapour is soft:
+     it is drawn small and scaled up). A heavy shader here once made computer screens go white. */
+  const G=glSetup(cv,'\n#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#endif\nuniform vec2 R;uniform float T,S,K;'+NOISE+`   /* highp: the time keeps its precision after a long visit */
+  float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+vec2(2.3,7.1);a*=.5;}return s;}
   void main(){
-    vec2 uv=vec2(v.x,1.-v.y);
-    float ar=R.y/R.x, y=uv.y*ar+S*.35;                 /* height in screen widths; the wisps drift a little with the page */
-    float a=0.;
-    for(int i=0;i<10;i++){
-      float fi=float(i);
-      float on=smoothstep(fi/10.-.1,fi/10.+.1,K*1.08);  /* more wisps as K grows */
-      float bx=fract(.11+fi*.618);
-      bx=mix(bx,bx<.5?bx*.7:1.-(1.-bx)*.7,.6);          /* pushed towards the sides */
-      float sp=.9+.35*sin(fi*2.1);
-      float xc=bx+.075*sin(y*2.7-T*.33*sp+fi*1.7)+.035*sin(y*5.8-T*.62*sp+fi*2.9)+.06*(n(vec2(y*.9-T*.06,fi*3.7))-.5);   /* S-curves */
-      float d=abs(uv.x-xc);
-      float w=(.017+.006*sin(fi*1.3))*(.6+.8*n(vec2(y*2.2-T*.2,fi*7.1)));
-      float q=d/w, core=exp(-q*q), g=q*.25, glow=exp(-g*g);
-      float d2=abs(uv.x-xc-.02*sin(y*3.1-T*.4+fi*4.))/(w*.55), core2=exp(-d2*d2)*.45;   /* a thinner companion strand */
-      float pres=smoothstep(.34,.66,n2(vec2(fi*5.3,y*.75-T*.11*sp)));                  /* long pieces that rise and fade */
-      a+=(core*.7+core2+glow*.38)*pres*on;
-    }
-    a+=.5*K*smoothstep(.42,.85,n2(vec2(uv.x*2.2,y*1.1-T*.05)));   /* a soft haze between the wisps */
-    float c=(uv.x-.5)/.24;
-    float side=1.-.58*exp(-c*c);                       /* lighter over the cards in the middle */
-    a=a*side*(.26+.3*K+.24*K*K);                       /* abundant at the arrow (K=1), present over the page */
+    vec2 uv=vec2(v.x,1.-v.y);                          /* 0 at the bottom of the screen */
+    float ar=R.y/R.x, t=T*.05;
+    vec2 p=vec2(uv.x*2.4,uv.y*ar*1.35+S*.45-t*2.);     /* the vapour rises (a screen in ~30 s); it drifts a little with the page */
+    vec2 q=vec2(fb(p+vec2(0.,t*.6)),fb(p+vec2(5.2,1.3-t*.5)));                   /* a slow current that curls it */
+    float d=fb(p*1.3+1.9*q+vec2(t*.35,0.));            /* the vapour itself, changing shape as it goes */
+    float life=n(vec2(uv.x*1.4+7.,p.y*.5+t*.3));       /* thicker here, evaporated there */
+    float dens=smoothstep(.42,.86,d)*(.25+.75*smoothstep(.3,.75,life));
+    float c=abs(uv.x-.5)*2.;
+    float side=.06+.94*smoothstep(.22,.95,c);          /* mostly at the sides, a trace in the centre over the cards */
+    float low=1.-.45*uv.y;                             /* a little more low on the screen: higher up it has evaporated */
+    float a=dens*side*low*(.36+.34*K);
     if(!(a>=0.)) a=0.;                                 /* a NaN from the graphics card counts as no smoke (some cards turn NaN into white) */
-    a=min(a,.92);
+    a=min(a,.6);
     gl_FragColor=vec4(vec3(a),a);
   }`,{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
   if(!G){box.remove();return}
   const {gl,u}=G,uR=u('R'),uT=u('T'),uS=u('S'),uK=u('K');
-  const size=()=>{const k=Math.max(1.5,Math.sqrt(innerWidth*innerHeight/170000));cv.width=Math.ceil(innerWidth/k);cv.height=Math.ceil(innerHeight/k);gl.viewport(0,0,cv.width,cv.height)};
+  const size=()=>{const k=Math.max(1.5,Math.sqrt(innerWidth*innerHeight/120000));cv.width=Math.ceil(innerWidth/k);cv.height=Math.ceil(innerHeight/k);gl.viewport(0,0,cv.width,cv.height)};
   size();addEventListener('resize',size);
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();box.remove()});   /* the graphics card gave up: no smoke rather than a broken page */
   let offAt=0,kNow=0,kGoal=0,kRate=1,tPrev=0;
