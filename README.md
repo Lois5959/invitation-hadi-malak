@@ -27,7 +27,7 @@ Fumée blanche (longues volutes dessinées en WebGL qui montent en ondulant, sur
 référence ; `img/smoke-wisps.webp` n'est plus utilisé) :
 elle monte peu à peu dès la fin du verset, devient abondante au toucher de la flèche, reste bien présente
 sur toute la page, puis s'estompe quand « Avec amour » arrive à l'écran ; le monogramme ne se forme qu'une fois la fumée partie.
-Fond : le même papier ivoire chaud du début à la fin (`img/parchment.webp`, motif sans raccord de 512 px) ; les images
+Fond : le même papier blanc crème du début à la fin (`img/parchment.webp`, motif sans raccord de 512 px, teinte de base `#f3ebde` = 243, 235, 222, prise sur la référence de la cliente du 30 déc. ; `--bg` dans `index.html`). Si la teinte change, les images posées sur le fond (fleurs de l'ouverture, dress code) doivent être refaites sur le nouveau papier, et le dégradé de `.love` recalculé ; les images
 posées directement sur la page (fleurs de l'ouverture, code vestimentaire) ont leur fond ramené à ce papier
 (chaque pixel × papier / ancien fond), pour qu'aucun rectangle ne se voie ; la fin passe du papier au vert olive.
 Cartes : ivoire crème (`--paper:#faf1e0`, texture `img/paper-ivory.jpg`), jamais blanc pur.

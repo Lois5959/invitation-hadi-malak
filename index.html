@@ -23,7 +23,7 @@
   Promise.all(f.map(x=>document.fonts.load(x,'Hadi & Malak')).concat(ff.map(x=>document.fonts.load(x,'هادي ملاك')))).then(()=>setTimeout(ok,30),ok)})()</script>
 <style>html.js:not(.fok) body{opacity:0}html.js body{transition:opacity .45s ease}</style>
 <style>
-:root{color-scheme:light;--bg:#f8e7cf;--paper:#faf1e0;--olive:#55581f;--olive-d:#3f4116;--ink:#2e2d1e;--soft:#5f5e40;--line:#7d7d44;--hl:#ece79c;
+:root{color-scheme:light;--bg:#f3ebde;--paper:#faf1e0;--olive:#55581f;--olive-d:#3f4116;--ink:#2e2d1e;--soft:#5f5e40;--line:#7d7d44;--hl:#ece79c;
 /* French: Baskerville for the text, a copperplate script for names and titles (Pinyon Script stands in for Burgues Script, see README)
    Arabic: Scheherazade New for the text, Nastaliq for names and titles */
 --bask:'Baskervville','Libre Baskerville',Baskerville,Georgia,serif;--naskh:'Scheherazade New','Noto Naskh Arabic','Times New Roman',serif;
@@ -96,13 +96,13 @@ button{font:inherit;color:inherit}
 /* ---- the opening, in layers (the open envelope picture is the frame: 983 x 1280) ---- */
 .env{position:absolute;left:2%;top:15%;width:96%;aspect-ratio:983/1280;perspective:150cqw}
 .env>*{position:absolute;display:block;margin:0}
-.e-lil{left:45.575%;top:-6.094%;width:56.46%;height:42.188%;filter:drop-shadow(-.4cqw .9cqw 1.1cqw rgba(90,72,40,.22))}
+.e-lil{left:45.575%;top:-6.094%;width:56.46%;height:42.188%}   /* no CSS shadow: it outlined the cut-out with a light rim */
 .e-oflap{left:10.173%;top:7.422%;width:78.942%;height:31.797%;transform-origin:50% 99.5%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .e-obody,.e-front{left:10.173%;top:38.906%;width:78.942%;height:43.906%}
 .e-obody{filter:drop-shadow(0 1.2cqw 1.6cqw rgba(60,52,20,.28))}
 .e-oflap{filter:drop-shadow(0 .4cqw .8cqw rgba(60,52,20,.18))}
 .e-pk{left:0;top:0;width:100%;height:81.484%;overflow:hidden;pointer-events:none}       /* the card, cut at the bottom of the envelope */
-.e-bq{left:-2.34%;top:39.375%;width:39.166%;height:56.875%;filter:drop-shadow(.3cqw .8cqw 1cqw rgba(40,36,14,.28))}
+.e-bq{left:-2.34%;top:39.375%;width:39.166%;height:56.875%}   /* no CSS shadow (light rim around the petals) */
 .e-closed{left:10.585%;top:38.711%;width:78.018%;height:43.367%;transform-origin:50% 100%;transform:scaleY(.8869)}   /* box = height of the open envelope; at rest it keeps its own proportions */
 .e-closed img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .e-cbody,.e-cfull{filter:drop-shadow(0 .5cqw .7cqw rgba(20,22,6,.45)) drop-shadow(0 2cqw 3cqw rgba(20,22,6,.35))}
@@ -176,7 +176,6 @@ button{font:inherit;color:inherit}
       <p class="et t1" data-i18n="from">Une Lettre de</p>
       <p class="et t2" data-i18n-html="names">Hadi <b>&amp;</b> Malak</p>
       <p class="et t3" data-i18n="open">Ouvre l’Invitation</p>
-      <p class="bsm" id="bsm" lang="ar" dir="rtl" aria-label="بسم الله الرحمن الرحيم">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
     </div>
     <button class="next" id="next" type="button" hidden aria-label="Continuer"><svg viewBox="0 0 30 46" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2v40M4 31l11 12 11-12"/></svg></button>
   </div>
@@ -451,7 +450,7 @@ html:not(.js) .cloth{display:none}
 .love{position:relative;z-index:2;text-align:center;color:#ece3c8;padding:250px 20px max(130px,calc(env(safe-area-inset-bottom,0px) + 110px));
   /* the paper melts into a deep olive-brown, as in the reference; darker behind the monogram */
   background:radial-gradient(48% 26% at 50% 66%,rgba(20,18,6,.22),transparent 70%),
-  linear-gradient(rgba(248,231,207,0) 0,rgba(241,222,196,.6) 95px,#e4d3b9 150px,#cebfa3 181px,#aea081 212px,#867a5c 244px,#645b3e 275px,#4f492d 306px,#413b23 337px,#3a351d 370px,#38331b)}
+  linear-gradient(rgba(243,235,222,0) 0,rgba(236,226,210,.6) 95px,#e0d7c6 150px,#cac2ae 181px,#aba28a 212px,#847c61 244px,#635c41 275px,#4e492e 306px,#413b24 337px,#3a351d 370px,#38331b)}
 /* soft satin folds on the dark part (no grain) */
 .love::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(img/satin.webp) center/100% 100% no-repeat;mix-blend-mode:soft-light;opacity:.55;
   -webkit-mask-image:linear-gradient(transparent 210px,#000 400px);mask-image:linear-gradient(transparent 210px,#000 400px)}
