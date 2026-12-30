@@ -235,7 +235,7 @@ main{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:10px 18px
 [dir=rtl] .badge{left:auto;right:-5%}
 [dir=rtl] .bdate{font:400 10.5cqw/1 var(--naskh);letter-spacing:.02em}
 [dir=rtl] .cap2,[dir=rtl] .par .cap2,[dir=rtl] .cer .cap2,[dir=rtl] .count .cap2,[dir=rtl] .love .lv1{letter-spacing:0}   /* spacing letters apart breaks Arabic joins */
-[dir=rtl] .couple b{font:italic 400 21px/1.3 var(--amp)}
+[dir=rtl] .couple b{font:600 30px/1.15 var(--script);position:relative;top:-.2em}   /* the Arabic و, in the same hand as the names, centred between them */   /* the Arabic و, in the same hand as the names */
 .badge>img{width:100%}
 .bdate{position:absolute;left:50%;top:31%;transform:translate(-50%,-50%);margin:0;white-space:nowrap;font:italic 400 10cqw/1 var(--bask);color:#efe9cf;direction:ltr;text-shadow:0 1px 1px rgba(20,20,5,.35)}
 .badge .hd{position:absolute;inset:0;width:100%;pointer-events:none;opacity:0}
@@ -683,9 +683,9 @@ const ZOOM_MS=1150;                              /* closed envelope -> whole env
 
 /* ---------- texts ---------- */
 const AR={
-  from:'رسالة من',names:'هادي & ملاك',open:'افتح الدعوة',ref:'سورة الروم، الآية 21',
+  from:'رسالة من',names:'هادي وملاك',open:'افتح الدعوة',ref:'سورة الروم، الآية 21',
   hon:'يتشرّف',p1:'السيد علي والسيدة أحلام',p1f:'قطيش',p2:'السيد حسن والسيدة مها',p2f:'خليل',
-  req:'بدعوتكم لحضور عقد قِران نجليهما',g:'هادي قطيش',amp:'&',b:'ملاك خليل',
+  req:'بدعوتكم لحضور عقد قِران نجليهما',g:'هادي قطيش',amp:'و',b:'ملاك خليل',
   cer:'مراسم عقد القران',time:'15:30',place:'أسينيه، الكيلومتر 12، ساحل العاج',maps:'افتحوا الموقع',cal:'احفظوا الموعد',
   prog:'برنامجُ الحفل',t1:'15:30',t2:'16:00',t3:'17:00',t4:'18:00',t5:'18:30',t6:'19:00',
   s1:'موعدُ لقاء الأحبّة',s2:'وعدُ العمر',s3:'بين عبق المذاق وعذوبة الأحاديث',s4:'لحظاتٌ تجمع الأحبة وتخلّدها الذاكرة',s5:'وللفرح مذاقٌ حين نتقاسمه',s6:'عناقٌ تختتم به حكاية اللقاء',
