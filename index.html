@@ -126,9 +126,9 @@ button{font:inherit;color:inherit}
 .s-flowers .e-lil{opacity:1;clip-path:inset(0 0 0 0);transform:none;transition:clip-path 1.5s cubic-bezier(.3,.6,.3,1),transform 1.5s cubic-bezier(.3,.6,.3,1),opacity .4s}
 .s-flowers .e-bq{opacity:1;transform:none;transition:opacity 1.1s ease .35s,transform 1.4s cubic-bezier(.2,.7,.3,1) .35s}
 /* the verse card rises from the envelope */
-.card.vcard{position:absolute;left:18.311%;top:31.64%;width:62.462%;height:53.69%;margin:0;padding:0;border-radius:2.2cqw;transform:translateY(72%);box-shadow:0 .3cqw .8cqw rgba(60,52,20,.2),0 1.6cqw 3cqw -1cqw rgba(60,52,20,.25)}
-.s-card .card.vcard{transform:none;transition:transform 1.8s cubic-bezier(.25,.7,.25,1)}
-.verse{position:absolute;left:7%;right:7%;top:4.2%;margin:0;text-align:center;font:400 4.5cqw/1.86 'Amiri Quran','Scheherazade New',serif;color:#3a3a20}
+.card.vcard{position:absolute;left:18.311%;top:31.64%;width:62.462%;height:53.69%;margin:0;padding:0;border-radius:2.2cqw;transform:translateY(72%) rotate(-4deg);box-shadow:0 .3cqw .8cqw rgba(60,52,20,.2),0 1.6cqw 3cqw -1cqw rgba(60,52,20,.25)}
+.s-card .card.vcard{transform:translateY(-9%) rotate(-4deg);   /* a little askew in the envelope, its writing with it */transition:transform 1.8s cubic-bezier(.25,.7,.25,1)}
+.verse{position:absolute;left:7%;right:7%;top:22%;margin:0;text-align:center;font:400 4.35cqw/1.8 'Amiri Quran','Scheherazade New',serif;color:#3a3a20}
 .verse .vw{display:inline-block;padding:.5em .22em;margin:-.5em -.22em;-webkit-mask:linear-gradient(to left,#000 45%,transparent 55%) 0 0/250% 100% no-repeat;mask:linear-gradient(to left,#000 45%,transparent 55%) 0 0/250% 100% no-repeat}
 .verse .vw.on{-webkit-mask-position:100% 0;mask-position:100% 0;transition:-webkit-mask-position var(--d,.4s) linear,mask-position var(--d,.4s) linear}
 .verse .vw.wd{-webkit-mask:none;mask:none}
@@ -143,9 +143,9 @@ html:not(.js) .verse .vw{-webkit-mask:none;mask:none}
 [dir=rtl] .t2 b{font:italic 400 3.3cqw/1 var(--amp);margin:0 .2em;vertical-align:.02em}
 [dir=rtl] .t3{font:400 1.85cqw/1 var(--eb);letter-spacing:0;text-transform:none}
 .film .et{opacity:0}
-.cap{position:absolute;left:50%;top:54%;transform:translateX(-50%);display:flex;align-items:center;gap:1.1cqw;white-space:nowrap;margin:0;font:italic 400 2.5cqw/1 var(--eb);color:#5f6036;opacity:0;transition:opacity 1.4s}
+.cap{position:absolute;left:50%;top:68.5%;transform:translateX(-50%);display:flex;align-items:center;gap:1.1cqw;white-space:nowrap;margin:0;font:italic 400 2.5cqw/1 var(--eb);color:#5f6036;opacity:0;transition:opacity 1.4s}
 [dir=rtl] .cap{font:400 2.8cqw/1.3 var(--eb)}
-.bsm{position:absolute;left:50%;top:5.4%;transform:translateX(-50%);margin:0;padding:.5em .3em;white-space:nowrap;font:400 4.3cqw/1.6 'Amiri Quran','Scheherazade New',serif;color:#4c4d27;
+.bsm{position:absolute;left:50%;top:2.2%;transform:translateX(-50%);margin:0;padding:.5em .3em;white-space:nowrap;font:400 4.6cqw/1.6 'Amiri Quran','Scheherazade New',serif;color:#3a3a20;
   opacity:0;-webkit-mask:linear-gradient(to left,#000 46%,transparent 54%) 0 0/240% 100% no-repeat;mask:linear-gradient(to left,#000 46%,transparent 54%) 0 0/240% 100% no-repeat}
 .bsm.on{opacity:1;-webkit-mask-position:100% 0;mask-position:100% 0;transition:opacity .3s,-webkit-mask-position 2.1s cubic-bezier(.35,.1,.55,1),mask-position 2.1s cubic-bezier(.35,.1,.55,1)}
 .bsm.wd{-webkit-mask:none;mask:none}
@@ -165,6 +165,7 @@ html:not(.js) .verse .vw{-webkit-mask:none;mask:none}
         <img class="e-oflap" src="media/op-flap.webp" alt="">
         <img class="e-obody" src="media/op-body.webp" alt="">
         <div class="e-pk"><div class="card vcard" id="vcard" data-frame>
+          <p class="bsm" id="bsm" lang="ar" dir="rtl" aria-label="بسم الله الرحمن الرحيم">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
           <p class="verse" id="verse" lang="ar" dir="rtl">﴿وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً﴾</p>
           <p class="cap" id="cap" data-i18n="ref">Sourate Ar-Rûm, verset 21</p>
         </div></div>
@@ -879,9 +880,9 @@ async function openScene(){
   await step('s-flap',80);                                      /* the flap lifts and folds back */
   await step('s-open',1200);
   await step('s-flowers',0);                                    /* lilies rise, the bouquet appears */
-  setTimeout(writeBsm,reduced?0:700);                           /* Basmala, just before the verse */
   await step('s-card',1500);                                    /* the card rises from the envelope */
-  await step(null,1900);
+  await step(null,1700);
+  writeBsm(); await step(null,2350);                            /* the Basmala on the card, then the verse */
   await writeVerse();
   cap.classList.add('show'); setSmoke(.5,.28); smoke.classList.add('on');   /* verse written: the smoke rises little by little */
   await step(null,900); finish();
@@ -1096,43 +1097,41 @@ function loop(fps,draw,active){       /* draws at most `fps` times a second, onl
 }
 /* smoke: soft white wisps that rise and fade over the whole screen, a little slower than the page scrolls */
 (function smokeGL(){
-  /* the white smoke: the client's smoke picture (img/smoke-wisps.webp, looping upwards), in a few layers that rise at
-     different speeds and sway a little; K (0..1) says how much smoke there is */
+  /* the white smoke: long thin wisps that rise in waves, mostly at the sides (as in the reference picture);
+     K (0..1) says how much smoke there is: more wisps, brighter */
   const box=$('#smoke'); if(reduced){box.remove();return}
   const cv=document.createElement('canvas'); box.append(cv);
-  const G=glSetup(cv,'uniform sampler2D X;uniform vec2 R;uniform float T,S,K,A;'+NOISE+`
-  float layer(vec2 uv,float cx,float w,float sp,float ph){
-    vec2 st=vec2((uv.x-cx)/w+.5,uv.y*(R.y/R.x)*A/w);          /* the picture keeps its proportions */
-    st.y=fract(st.y-T*sp+ph);                                    /* and rises */
-    return texture2D(X,vec2(st.x,1.-st.y)).a;
-  }
+  const G=glSetup(cv,'uniform vec2 R;uniform float T,S,K;'+NOISE+`
   void main(){
     vec2 uv=vec2(v.x,1.-v.y);
-    float t=T*.05;
-    vec2 wob=vec2(fbm(uv*2.2+vec2(t,-t*.7)),fbm(uv*2.2+vec2(4.1,1.7)+vec2(-t*.6,-t)))-.5;
-    vec2 p=uv+wob*.06+vec2(0.,S*.12);
-    float a=layer(p,.30,.8,.018,.0)
-           +layer(p+vec2(0.,.31),.73,.74,.024,.37)*smoothstep(.3,.8,K)
-           +layer(p*vec2(1.,.8)+vec2(0.,.57),.52,.95,.013,.71)*smoothstep(.7,1.,K)*.8;
-    float fade=smoothstep(-.1,.3,uv.y+.2*K);                         /* a little thicker low on the screen */
-    a=min(1.,a*fade*(.18+.38*K*K));                                 /* K=1 (the arrow): abundant */
+    float ar=R.y/R.x, y=uv.y*ar+S*.35;                 /* height in screen widths; the wisps drift a little with the page */
+    float a=0.;
+    for(int i=0;i<13;i++){
+      float fi=float(i);
+      float on=smoothstep(fi/13.-.1,fi/13.+.1,K*1.08);  /* more wisps as K grows */
+      float bx=fract(.11+fi*.618);
+      bx=mix(bx,bx<.5?bx*.7:1.-(1.-bx)*.7,.6);          /* pushed towards the sides */
+      float sp=.9+.35*sin(fi*2.1);
+      float xc=bx+.075*sin(y*2.7-T*.33*sp+fi*1.7)+.035*sin(y*5.8-T*.62*sp+fi*2.9)+.06*(fbm(vec2(y*.9-T*.06,fi*3.7))-.5);   /* S-curves */
+      float d=abs(uv.x-xc);
+      float w=(.017+.006*sin(fi*1.3))*(.6+.8*n(vec2(y*2.2-T*.2,fi*7.1)));
+      float core=exp(-pow(d/w,2.)), glow=exp(-pow(d/(w*4.),2.));
+      float xc2=xc+.02*sin(y*3.1-T*.4+fi*4.), core2=exp(-pow(abs(uv.x-xc2)/(w*.55),2.))*.45;   /* a thinner companion strand */
+      float pres=smoothstep(.36,.68,fbm(vec2(fi*5.3,y*.75-T*.11*sp)));                      /* long pieces that rise and fade */
+      a+=(core*.7+core2+glow*.38)*pres*on;
+    }
+    a+=.5*K*smoothstep(.42,.85,fbm(vec2(uv.x*2.2,y*1.1-T*.05)));   /* a soft haze between the wisps */
+    float side=1.-.58*exp(-pow((uv.x-.5)/.24,2.));    /* lighter over the cards in the middle */
+    a=min(1.,a*side*(.26+.3*K+.24*K*K));               /* abundant at the arrow (K=1), present over the page */
     gl_FragColor=vec4(vec3(a),a);
   }`,{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
   if(!G){box.remove();return}
-  const {gl,u}=G,uR=u('R'),uT=u('T'),uS=u('S'),uK=u('K'),uA=u('A');
-  const size=()=>{cv.width=Math.ceil(innerWidth/2);cv.height=Math.ceil(innerHeight/2);gl.viewport(0,0,cv.width,cv.height)};
+  const {gl,u}=G,uR=u('R'),uT=u('T'),uS=u('S'),uK=u('K');
+  const size=()=>{cv.width=Math.ceil(innerWidth/1.5);cv.height=Math.ceil(innerHeight/1.5);gl.viewport(0,0,cv.width,cv.height)};
   size();addEventListener('resize',size);
-  let offAt=0,kNow=0,kGoal=0,kRate=1,tPrev=0,ready=false;
+  let offAt=0,kNow=0,kGoal=0,kRate=1,tPrev=0;
   setSmoke=(k,rate)=>{kGoal=k;kRate=rate||1};
-  const img=new Image();
-  img.onload=()=>{
-    const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
-    [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));
-    try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)}catch(e){box.remove();return}
-    gl.uniform1f(uA,img.naturalWidth/img.naturalHeight);ready=true;check();
-  };
-  img.src='img/smoke-wisps.webp';
-  const check=loop(30,t=>{if(!ready)return;const dt=tPrev?Math.min(.1,t-tPrev):0;tPrev=t;kNow+=(kGoal-kNow)*Math.min(1,dt*kRate);
+  const check=loop(30,t=>{const dt=tPrev?Math.min(.1,t-tPrev):0;tPrev=t;kNow+=(kGoal-kNow)*Math.min(1,dt*kRate);
     gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,t);gl.uniform1f(uS,-scrollY/innerHeight);gl.uniform1f(uK,kNow);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},
     ()=>box.classList.contains('on')||performance.now()-offAt<3000);
   new MutationObserver(()=>{if(!box.classList.contains('on'))offAt=performance.now();check();setTimeout(check,3100)}).observe(box,{attributes:true,attributeFilter:['class']});

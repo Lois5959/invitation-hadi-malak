@@ -9,8 +9,8 @@ Les animations reproduisent la vidéo de référence, à partir des images fourn
 enveloppe fermée, plus large que l'écran du téléphone comme dans la référence (`media/env-closed*.webp`), qui recule, puis son rabat se lève et se replie
 derrière (`media/op-flap.webp`, `op-body.webp`, `op-front.webp`), les arums montent de derrière l'enveloppe et le bouquet
 apparaît (`op-lilies.webp`, `op-bouquet.webp`, découpés dans l'image « enveloppe + fleurs », fond ramené à la couleur
-de la page), la Basmala (police Amiri Quran) s'écrit de droite à gauche, la carte sort de l'enveloppe et le verset
-s'y écrit mot à mot, de droite à gauche ; puis la référence de la sourate et la flèche.
+de la page), la carte (un peu de travers, ses écritures avec elle) sort de l'enveloppe, la Basmala (police Amiri Quran)
+s'y écrit de droite à gauche, puis le verset mot à mot, de droite à gauche ; puis la référence de la sourate et la flèche.
 Texte du faire-part qui s'écrit (lettre par lettre en français, mot par mot de droite à gauche en arabe), sceau à huit
 lobes (`img/seal.webp`) avec la date puis les mains, carte nuage pour « Google Maps / calendrier » (`img/cloud.webp`)
 dont les icônes grossissent un instant, eau de la fontaine, rouleau fermé au milieu de la carte puis ruban qui se dénoue
@@ -22,7 +22,8 @@ la gauche, serveur et cocktail, rondelle de citron qui tombe, monogramme tracé 
 en arabe le même cadre avec les lettres arabes), fond vert final avec un grain de film.
 Les anciens fichiers `media/opening.mp4`, `poster.jpg`, `envelope*.jpg/webp`, `opened-hd.webp`, `img/badge2.webp`,
 `img/dress-base.jpg` et `img/smoke0-4.webp` ne sont plus utilisés.
-Fumée blanche (image de la cliente `img/smoke-wisps.webp`, damier retiré, en plusieurs couches qui montent en boucle) :
+Fumée blanche (longues volutes dessinées en WebGL qui montent en ondulant, surtout sur les côtés, comme sur la
+référence ; `img/smoke-wisps.webp` n'est plus utilisé) :
 elle monte peu à peu dès la fin du verset, devient abondante au toucher de la flèche, reste bien présente
 sur toute la page, puis s'estompe quand « Avec amour » arrive à l'écran ; le monogramme ne se forme qu'une fois la fumée partie.
 Fond : le même papier ivoire chaud du début à la fin (`img/parchment.webp`, motif sans raccord de 512 px) ; les images
