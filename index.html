@@ -96,13 +96,13 @@ button{font:inherit;color:inherit}
 /* ---- the opening, in layers (the open envelope picture is the frame: 983 x 1280) ---- */
 .env{position:absolute;left:2%;top:15%;width:96%;aspect-ratio:983/1280;perspective:150cqw}
 .env>*{position:absolute;display:block;margin:0}
-.e-lil{left:45.575%;top:-6.094%;width:56.46%;height:42.188%}
+.e-lil{left:45.575%;top:-6.094%;width:56.46%;height:42.188%;filter:drop-shadow(-.4cqw .9cqw 1.1cqw rgba(90,72,40,.22))}
 .e-oflap{left:10.173%;top:7.422%;width:78.942%;height:31.797%;transform-origin:50% 99.5%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .e-obody,.e-front{left:10.173%;top:38.906%;width:78.942%;height:43.906%}
 .e-obody{filter:drop-shadow(0 1.2cqw 1.6cqw rgba(60,52,20,.28))}
 .e-oflap{filter:drop-shadow(0 .4cqw .8cqw rgba(60,52,20,.18))}
 .e-pk{left:0;top:0;width:100%;height:81.484%;overflow:hidden;pointer-events:none}       /* the card, cut at the bottom of the envelope */
-.e-bq{left:-2.34%;top:39.375%;width:39.166%;height:56.875%}
+.e-bq{left:-2.34%;top:39.375%;width:39.166%;height:56.875%;filter:drop-shadow(.3cqw .8cqw 1cqw rgba(40,36,14,.28))}
 .e-closed{left:10.585%;top:38.711%;width:78.018%;height:43.367%;transform-origin:50% 100%;transform:scaleY(.8869)}   /* box = height of the open envelope; at rest it keeps its own proportions */
 .e-closed img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .e-cbody,.e-cfull{filter:drop-shadow(0 .5cqw .7cqw rgba(20,22,6,.45)) drop-shadow(0 2cqw 3cqw rgba(20,22,6,.35))}
@@ -1026,6 +1026,7 @@ function makeCloth(){                                /* built on first use: the 
     vec3 shade=mix(vec3(.74,.7,.63),vec3(1.02),smoothstep(-.1,1.15,dif));   /* warm grey in the folds, light on the ridges */
     vec3 col=tx.rgb*mix(vec3(1.),shade*vec3(1.,.98,.95),C)*ao+vec3(1.,.985,.95)*spc*.22*C;   /* warmer ivory as it folds */
     float a=tx.a*inside;
+    if(!(col.r>=0.&&col.g>=0.&&col.b>=0.)) col=tx.rgb;          /* NaN-safe */
     gl_FragColor=vec4(min(col,1.)*a,a);
   }`,{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false});
   if(!G) return null;
@@ -1103,38 +1104,49 @@ function loop(fps,draw,active){       /* draws at most `fps` times a second, onl
      K (0..1) says how much smoke there is: more wisps, brighter */
   const box=$('#smoke'); if(reduced){box.remove();return}
   const cv=document.createElement('canvas'); box.append(cv);
+  /* kept light for every graphics card: 10 wisps, cheap noise, and at most ~170 000 pixels drawn (the smoke is soft:
+     it is drawn small and scaled up). A heavy shader here made computer screens go white. */
   const G=glSetup(cv,'uniform vec2 R;uniform float T,S,K;'+NOISE+`
+  float n2(vec2 p){return .62*n(p)+.38*n(p*2.03+7.1);}
   void main(){
     vec2 uv=vec2(v.x,1.-v.y);
     float ar=R.y/R.x, y=uv.y*ar+S*.35;                 /* height in screen widths; the wisps drift a little with the page */
     float a=0.;
-    for(int i=0;i<13;i++){
+    for(int i=0;i<10;i++){
       float fi=float(i);
-      float on=smoothstep(fi/13.-.1,fi/13.+.1,K*1.08);  /* more wisps as K grows */
+      float on=smoothstep(fi/10.-.1,fi/10.+.1,K*1.08);  /* more wisps as K grows */
       float bx=fract(.11+fi*.618);
       bx=mix(bx,bx<.5?bx*.7:1.-(1.-bx)*.7,.6);          /* pushed towards the sides */
       float sp=.9+.35*sin(fi*2.1);
-      float xc=bx+.075*sin(y*2.7-T*.33*sp+fi*1.7)+.035*sin(y*5.8-T*.62*sp+fi*2.9)+.06*(fbm(vec2(y*.9-T*.06,fi*3.7))-.5);   /* S-curves */
+      float xc=bx+.075*sin(y*2.7-T*.33*sp+fi*1.7)+.035*sin(y*5.8-T*.62*sp+fi*2.9)+.06*(n(vec2(y*.9-T*.06,fi*3.7))-.5);   /* S-curves */
       float d=abs(uv.x-xc);
       float w=(.017+.006*sin(fi*1.3))*(.6+.8*n(vec2(y*2.2-T*.2,fi*7.1)));
-      float core=exp(-pow(d/w,2.)), glow=exp(-pow(d/(w*4.),2.));
-      float xc2=xc+.02*sin(y*3.1-T*.4+fi*4.), core2=exp(-pow(abs(uv.x-xc2)/(w*.55),2.))*.45;   /* a thinner companion strand */
-      float pres=smoothstep(.36,.68,fbm(vec2(fi*5.3,y*.75-T*.11*sp)));                      /* long pieces that rise and fade */
+      float q=d/w, core=exp(-q*q), g=q*.25, glow=exp(-g*g);
+      float d2=abs(uv.x-xc-.02*sin(y*3.1-T*.4+fi*4.))/(w*.55), core2=exp(-d2*d2)*.45;   /* a thinner companion strand */
+      float pres=smoothstep(.34,.66,n2(vec2(fi*5.3,y*.75-T*.11*sp)));                  /* long pieces that rise and fade */
       a+=(core*.7+core2+glow*.38)*pres*on;
     }
-    a+=.5*K*smoothstep(.42,.85,fbm(vec2(uv.x*2.2,y*1.1-T*.05)));   /* a soft haze between the wisps */
-    float side=1.-.58*exp(-((uv.x-.5)/.24)*((uv.x-.5)/.24))   /* x*x, not pow(): pow() of a negative number is undefined on computer graphics cards (white screen) */;    /* lighter over the cards in the middle */
-    a=min(1.,a*side*(.26+.3*K+.24*K*K));               /* abundant at the arrow (K=1), present over the page */
+    a+=.5*K*smoothstep(.42,.85,n2(vec2(uv.x*2.2,y*1.1-T*.05)));   /* a soft haze between the wisps */
+    float c=(uv.x-.5)/.24;
+    float side=1.-.58*exp(-c*c);                       /* lighter over the cards in the middle */
+    a=a*side*(.26+.3*K+.24*K*K);                       /* abundant at the arrow (K=1), present over the page */
+    if(!(a>=0.)) a=0.;                                 /* a NaN from the graphics card counts as no smoke (some cards turn NaN into white) */
+    a=min(a,.92);
     gl_FragColor=vec4(vec3(a),a);
   }`,{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
   if(!G){box.remove();return}
   const {gl,u}=G,uR=u('R'),uT=u('T'),uS=u('S'),uK=u('K');
-  const size=()=>{cv.width=Math.ceil(innerWidth/1.5);cv.height=Math.ceil(innerHeight/1.5);gl.viewport(0,0,cv.width,cv.height)};
+  const size=()=>{const k=Math.max(1.5,Math.sqrt(innerWidth*innerHeight/170000));cv.width=Math.ceil(innerWidth/k);cv.height=Math.ceil(innerHeight/k);gl.viewport(0,0,cv.width,cv.height)};
   size();addEventListener('resize',size);
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();box.remove()});   /* the graphics card gave up: no smoke rather than a broken page */
   let offAt=0,kNow=0,kGoal=0,kRate=1,tPrev=0;
   setSmoke=(k,rate)=>{kGoal=k;kRate=rate||1};
-  const check=loop(30,t=>{const dt=tPrev?Math.min(.1,t-tPrev):0;tPrev=t;kNow+=(kGoal-kNow)*Math.min(1,dt*kRate);
-    gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,t);gl.uniform1f(uS,-scrollY/innerHeight);gl.uniform1f(uK,kNow);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},
+  let frames=0;const px=new Uint8Array(4);
+  const sane=()=>{let full=0;for(let i=0;i<5;i++)for(let j=0;j<5;j++){gl.readPixels(Math.floor(cv.width*(i+.5)/5),Math.floor(cv.height*(j+.5)/5),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(px[3]>240)full++}
+    return full<18};
+  const check=loop(24,t=>{const dt=tPrev?Math.min(.1,t-tPrev):0;tPrev=t;kNow+=(kGoal-kNow)*Math.min(1,dt*kRate);
+    gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,t);gl.uniform1f(uS,-scrollY/innerHeight);gl.uniform1f(uK,kNow);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    frames++;if((frames===2||frames===40)&&!sane()){box.remove();console.warn('smoke disabled: the graphics card draws it opaque')}},
     ()=>box.classList.contains('on')||performance.now()-offAt<3000);
   new MutationObserver(()=>{if(!box.classList.contains('on'))offAt=performance.now();check();setTimeout(check,3100)}).observe(box,{attributes:true,attributeFilter:['class']});
 })();
