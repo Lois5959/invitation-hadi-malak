@@ -479,9 +479,11 @@ html:not(.js) .cloth{display:none}
 .love.in .m-top{opacity:1;transform:none;transition:opacity .4s ease .88s,transform .5s ease .88s}
 .love.in .m-bot{opacity:1;transform:none;transition:opacity .4s ease 3.1s,transform .5s ease 3.1s}
 .m-top{transform-origin:50% 12%}.m-bot{transform-origin:50% 87%}
-.js .love .m-h{clip-path:inset(0 0 72% 0)}
-.js .love .m-m{clip-path:inset(0 0 56% 0)}
-.js .love .m-s{clip-path:inset(0 85% 0 0)}
+/* start points are a little before the ink (H from 28.6 %, M from 43.6 % of the height, swash from 14.5 % of the width):
+   nothing of a letter shows before its turn */
+.js .love .m-h{clip-path:inset(0 0 73.5% 0)}
+.js .love .m-m{clip-path:inset(0 0 58.5% 0)}
+.js .love .m-s{clip-path:inset(0 87% 0 0)}
 .love.in .m-h{clip-path:inset(0 0 45% 0);transition:clip-path .68s ease-in-out 1.12s}
 .love.in .m-m{clip-path:inset(0 0 30% 0);transition:clip-path .72s ease-in-out 1.85s}   /* the M starts once the H is complete */
 .love.in .m-s{clip-path:inset(0 14% 0 0);transition:clip-path .55s ease-in-out 2.62s}
