@@ -324,7 +324,7 @@ html:not(.js) .rollw{display:none}
 
 /* dress code (your composition, with French / Arabic labels laid on top) */
 .dcomp{position:relative;aspect-ratio:1103/1280;margin:0 -8px;container-type:inline-size}
-.dpic{position:absolute;inset:0;-webkit-mask-image:linear-gradient(to right,transparent,#000 2%,#000 98%,transparent),linear-gradient(transparent,#000 2%,#000 98%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 2%,#000 98%,transparent),linear-gradient(transparent,#000 2%,#000 98%,transparent);mask-composite:intersect}
+.dpic{position:absolute;inset:0;-webkit-mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
 .dpic img,.live{position:absolute;inset:0;width:100%;height:100%}
 /* the cards are part of the picture: only their words are laid on them */
 .note{position:absolute;left:4.85%;top:28%;width:44.06%;height:26.4%;padding:0 5%;display:grid;place-items:center;transform:rotate(-9.7deg);z-index:2}
@@ -1138,24 +1138,35 @@ function loop(fps,draw,active){       /* draws at most `fps` times a second, onl
   new MutationObserver(()=>{if(!box.classList.contains('on'))offAt=performance.now();check();setTimeout(check,3100)}).observe(box,{attributes:true,attributeFilter:['class']});
 })();
 /* a picture that moves: the photo is drawn by WebGL with a small displacement (the <img> stays underneath for its text and as a fallback) */
-function livePic(img,fs){
+function livePic(img,fs,layers){
+  /* layers (optional): pictures given to the shader as Y, Z (here: the background without the lilies, and the lilies alone);
+     X is then the first of them instead of the <img>; V = seconds since the picture first came into view */
   if(reduced) return;
   const cv=document.createElement('canvas'); cv.className='live'; cv.setAttribute('aria-hidden','true');
-  const G=glSetup(cv,'uniform sampler2D X;uniform float T,A;'+fs,{alpha:true,premultipliedAlpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
+  const G=glSetup(cv,'uniform sampler2D X,Y;uniform float T,A,V;'+fs,{alpha:true,premultipliedAlpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
   if(!G) return;
-  const {gl,u}=G,uT=u('T'),uA=u('A');
-  const start=()=>{
-    const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
+  const {gl,u}=G,uT=u('T'),uA=u('A'),uV=u('V');
+  const tex=(unit,src)=>{
+    gl.activeTexture(gl.TEXTURE0+unit);const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
     [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));
-    try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)}catch(e){return}
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+  };
+  const start=pics=>{
+    try{tex(0,pics[0]);if(pics[1])tex(1,pics[1])}catch(e){return}
+    gl.uniform1i(u('X'),0);gl.uniform1i(u('Y'),1);
     gl.uniform1f(uA,img.naturalWidth/img.naturalHeight);
     const size=()=>{const d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(img.clientWidth*d);cv.height=Math.round(img.clientHeight*d);gl.viewport(0,0,cv.width,cv.height)};
     img.after(cv);size();new ResizeObserver(size).observe(img);
-    let seen=false,first=true;
-    const check=loop(30,t=>{gl.uniform1f(uT,t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(first){first=false;img.style.visibility='hidden'}},()=>seen);
-    new IntersectionObserver(es=>{seen=es[0].isIntersecting;check()}).observe(cv);
+    let seen=false,first=true,v0=0,half=false;
+    const check=loop(30,t=>{if(!v0&&half)v0=t;gl.uniform1f(uT,t);gl.uniform1f(uV,v0?t-v0:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(first){first=false;img.style.visibility='hidden'}},()=>seen);
+    new IntersectionObserver(es=>{seen=es[0].isIntersecting;if(es[0].intersectionRatio>=.55)half=true;check()},{threshold:[0,.55]}).observe(cv);   /* V counts from when it is well in view */
   };
-  if(img.complete&&img.naturalWidth) start(); else img.addEventListener('load',start,{once:true});
+  const ready=()=>{
+    if(!layers) return start([img]);
+    Promise.all(layers.map(src=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src})))
+      .then(start,()=>{});                         /* a layer missing: the picture simply stays still */
+  };
+  if(img.complete&&img.naturalWidth) ready(); else img.addEventListener('load',ready,{once:true});
 }
 /* the island: palm crowns sway, the water ripples and shimmers */
 livePic($('#island'),`void main(){
@@ -1173,26 +1184,31 @@ livePic($('#island'),`void main(){
 /* dress code: the lilies and the dress train move in a light wind, the bow tie trembles */
 livePic($('#dress-img'),`mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 void main(){
-  vec2 q=v;
-  /* the calla lilies sway from where their stems enter the drawing card; the note card next to them stays still */
-  vec2 pv=vec2(.568,.412);
-  float wl=smoothstep(.41,.12,q.y)*smoothstep(.33,.40,q.x)*smoothstep(.84,.78,q.x);
-  wl*=1.-smoothstep(.22,.245,q.y)*smoothstep(.505,.48,q.x);
-  float th=(.022*sin(T*1.15)+.009*sin(T*2.3+1.)+.006*sin(T*1.9+q.x*9.))*wl;
-  vec2 d=(q-pv)*vec2(A,1.); d=rot(th)*d; q=pv+d/vec2(A,1.);
-  /* the train of the dress: a slow wave runs along it towards its tip, which lifts and falls back; the shoes stay put */
-  float m=smoothstep(.50,.535,q.x)*smoothstep(.74,.65,q.x)*smoothstep(.80,.84,q.y)*smoothstep(.915,.89,q.y);
-  float keep=smoothstep(.022,.05,length((q-vec2(.551,.83))*vec2(A,1.)));
-  float s=smoothstep(.70,.515,q.x); s*=s;
-  float ph=T*1.4-q.x*22.;
-  q.y+=(.0085*sin(ph)+.002*sin(T*2.5-q.x*38.+.7))*m*s*keep;
-  q.x+=.0032*cos(ph+.4)*m*s*keep;
-  /* the bow tie flutters */
-  vec2 bc=vec2(.7425,.549); vec2 bd=(q-bc)*vec2(A,1.);
-  float bw=smoothstep(.022,.011,length(bd));
-  bd=rot((.27*sin(T*2.3)+.08*sin(T*5.3+1.))*bw)*bd; bd.x*=1.+.16*sin(T*4.6)*bw; q=bc+bd/vec2(A,1.);
-  gl_FragColor=texture2D(X,q);
-}`);
+  vec2 p=v;
+  /* the calla lilies (their own layer Y) bend in the wind from where their stems go into the drawing card:
+     still at the card, more and more towards the flowers; the three flowers do not move quite together */
+  float h=max(0.,(.4891-.1288*p.x)-p.y)/.35;
+  float th=(.05*sin(T*1.05)+.02*sin(T*2.2+1.)+.012*sin(T*1.6+p.x*9.))*pow(h,1.35);
+  vec2 pv=vec2(.5794,.4145),d=(p-pv)*vec2(A,1.);
+  vec2 ql=pv+(rot(th)*d)/vec2(A,1.);
+  ql+=vec2(.0026*sin(T*3.1+p.y*30.),.0018*sin(T*2.7+p.x*26.))*smoothstep(.25,.7,h);    /* petals flutter */
+  vec4 lily=texture2D(Y,ql);
+  /* the train of the dress: a wave runs along it towards its tip, which lifts and falls back; the shoes stay put */
+  vec2 q=p;
+  float m=smoothstep(.495,.535,q.x)*smoothstep(.75,.65,q.x)*smoothstep(.79,.84,q.y)*smoothstep(.925,.895,q.y);
+  float keep=smoothstep(.02,.08,length((q-vec2(.551,.83))*vec2(A,1.)));
+  float s=smoothstep(.71,.515,q.x); s*=s;
+  float ph=T*1.5-q.x*22.;
+  q.y+=(.0165*sin(ph)+.0045*sin(T*2.6-q.x*38.+.7))*m*s*keep;
+  q.x+=.0065*cos(ph+.4)*m*s*keep;
+  /* the bow tie: one light zoom when the card comes into view, then it stays still */
+  vec2 bc=vec2(.7425,.549),bd=(q-bc)*vec2(A,1.);
+  float z=1.+.2*sin(3.14159*clamp((V-1.6)/1.1,0.,1.));
+  float bw=smoothstep(.032,.014,length(bd));
+  q=bc+bd/mix(1.,z,bw)/vec2(A,1.);
+  vec4 bg=texture2D(X,q);
+  gl_FragColor=vec4(mix(bg.rgb,lily.rgb,lily.a),1.);
+}`,['img/dress-bg.jpg','img/dress-lilies.webp']);
 
 (function fountain(){
   const cv=$('#fount'); if(!cv||reduced) return;

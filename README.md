@@ -15,7 +15,8 @@ Texte du faire-part qui s'écrit (lettre par lettre en français, mot par mot de
 lobes (`img/seal.webp`) avec la date puis les mains, carte nuage pour « Google Maps / calendrier » (`img/cloud.webp`)
 dont les icônes grossissent un instant, eau de la fontaine, rouleau fermé au milieu de la carte puis ruban qui se dénoue
 et rouleaux qui s'écartent, code vestimentaire (`img/dress-new.jpg` : les cartes font partie de l'image, seuls leurs
-mots sont posés dessus ; arums, traîne et nœud papillon bougent), tissu « Menu » en satin (WebGL : l'image `img/cloth.webp` et son mot,
+mots sont posés dessus ; les arums sont un calque à part, `img/dress-lilies.webp`, posé sur `img/dress-bg.jpg`, pour
+se plier au vent sans entraîner les cartes ; la traîne ondule ; le nœud papillon fait un seul zoom à l'apparition), tissu « Menu » en satin (WebGL : l'image `img/cloth.webp` et son mot,
 pliés en grands plis souples avec reflets comme sur la référence ; sans WebGL, l'ancien effet) qui se froisse puis s'envole vers
 la gauche, serveur et cocktail, rondelle de citron qui tombe, monogramme tracé à la fin (H en entier, puis M ;
 en arabe le même cadre avec les lettres arabes), fond vert final avec un grain de film.
