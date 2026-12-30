@@ -19,7 +19,7 @@ mots sont posés dessus ; les arums sont un calque à part, `img/dress-lilies.we
 se plier au vent sans entraîner les cartes ; la traîne ondule ; le nœud papillon fait un seul zoom à l'apparition), tissu « Menu » en satin (WebGL : l'image `img/cloth.webp` et son mot,
 pliés en grands plis souples avec reflets comme sur la référence ; sans WebGL, l'ancien effet) qui se froisse puis s'envole vers
 la gauche, serveur et cocktail, rondelle de citron qui tombe, monogramme tracé à la fin (H en entier, puis M ;
-en arabe le même cadre avec les lettres arabes), fond vert final avec un grain de film.
+en arabe le même cadre avec les lettres arabes), fin sur un vert olive-brun profond aux plis de satin doux (`img/satin.webp`, sans grain ; `img/grain.webp` n'est plus utilisé).
 Les anciens fichiers `media/opening.mp4`, `poster.jpg`, `envelope*.jpg/webp`, `opened-hd.webp`, `img/badge2.webp`,
 `img/dress-base.jpg` et `img/smoke0-4.webp` ne sont plus utilisés.
 Fumée blanche (longues volutes dessinées en WebGL qui montent en ondulant, surtout sur les côtés, comme sur la
