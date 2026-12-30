@@ -418,6 +418,14 @@ html:not(.js) .cloth{display:none}
   85%{opacity:.9}
   100%{transform:translate(-135%,-9%) rotate(-17deg) scale(.82,.86);opacity:0}}
 .menu.bare .cloth{display:none}
+/* WebGL cloth: the satin gathers into big soft folds (lit like satin), lifts a little, then the wind takes it to the left */
+.cloth canvas{position:absolute;left:-8%;top:-8%;width:116%;height:116%;pointer-events:none}
+.cloth.gl>img,.cloth.gl>span{visibility:hidden}
+.menu.reveal .cloth.gl{animation:fly2 1.95s forwards;filter:drop-shadow(0 14px 18px rgba(60,50,20,.28))}
+@keyframes fly2{0%{transform:none;opacity:1;animation-timing-function:cubic-bezier(.3,.6,.4,1)}
+  46%{transform:translate(-1.5%,-2%) rotate(-2deg) scale(1.03);opacity:1;animation-timing-function:cubic-bezier(.5,0,.8,.45)}
+  88%{opacity:.92}
+  100%{transform:translate(-138%,-12%) rotate(-19deg) scale(.9);opacity:0}}
 
 /* countdown */
 .count{text-align:center;padding:52px 0 0}
@@ -978,11 +986,81 @@ async function openRoll(){
   onView($('.cockw'),.6,async c=>{await wait(900);c.classList.add('clink');setTimeout(()=>c.classList.remove('clink'),1800)});
 }
 
+/* the menu's satin cloth in WebGL: its picture and its word drawn in a texture, folded by a height field */
+function makeCloth(){                                /* built on first use: the shared WebGL helpers are defined further down */
+  if(reduced) return null;
+  const cl=$('.cloth'),im=cl.querySelector('img'),sp=cl.querySelector('span');
+  const cv=document.createElement('canvas');
+  const G=glSetup(cv,'uniform sampler2D X;uniform float C,T,A;'+NOISE+`
+  const float M=.069;
+  float f3(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+  vec2 W(vec2 p){float t=T*.2;return vec2(f3(p*1.1+vec2(0.,t)),f3(p*1.1+vec2(5.2,1.3)-vec2(t*.6,0.)));}
+  float H(vec2 p){                                   /* long soft folds (elongated, curved by a slow warp) and fine wrinkles at the edges */
+    vec2 P=vec2(p.x,p.y/A),w=W(P);float t=T*.45;
+    vec2 Q=mat2(.88,-.47,.47,.88)*P*vec2(1.,.45);   /* folds run mostly from top-left to bottom-right */
+    float e=1.-smoothstep(0.,.2,min(min(p.x,1.-p.x),min(p.y,1.-p.y)));
+    return C*(1.1*(f3(Q*1.6+w*1.2)-.45)+.5*sin(Q.x*9.+w.y*5.+t)-.42*abs(sin(Q.x*6.2+w.x*4.5-t*.6))+.2*sin(Q.x*21.+w.x*7.-t)*(.35+.65*e)+.18*sin(P.y*26.+P.x*9.)*e);   /* abs(): crisp creases */
+  }
+  vec2 F(vec2 p){                                    /* the cloth is pulled in towards a point left of its centre; its edges wave, the top rises in a point */
+    vec2 d=(vec2(.46,.44)-p)*vec2(.42,.12);
+    d.x+=.08*sin(p.y*5.5+1.+T*.7)*abs(p.x-.5)*2.;
+    d.y+=.05*sin(p.x*5.+.3-T*.6)*abs(p.y-.5)*2.;
+    d.y-=.075*exp(-pow((p.x-.66)*5.5,2.))*smoothstep(.35,0.,p.y);
+    d+=.02*vec2(sin(p.y*11.+2.+T),sin(p.x*9.-T*.8));
+    return d*C;
+  }
+  void main(){
+    vec2 s=(v-M)/(1.-2.*M);
+    vec2 p=s; for(int i=0;i<5;i++) p=s-F(p);
+    float e=.0035,hc=H(p),hx=(H(p+vec2(e,0.))-hc)/e,hy=(H(p+vec2(0.,e))-hc)/e;
+    vec3 nn=normalize(vec3(-hx*.058,-hy*.058*A,1.));
+    vec3 L=normalize(vec3(-.45,-.55,.7)),Hv=normalize(L+vec3(0.,0.,1.));
+    float dif=max(dot(nn,L),0.)/L.z;
+    float spc=max(0.,pow(max(dot(nn,Hv),0.),9.)-pow(Hv.z,9.));
+    float ao=1.-.16*smoothstep(0.,-1.2,hc);
+    vec4 tx=texture2D(X,clamp(p,0.,1.));
+    float w=.0045,inside=smoothstep(0.,w,p.x)*smoothstep(1.,1.-w,p.x)*smoothstep(0.,w,p.y)*smoothstep(1.,1.-w,p.y);
+    vec3 shade=mix(vec3(.74,.7,.63),vec3(1.02),smoothstep(-.1,1.15,dif));   /* warm grey in the folds, light on the ridges */
+    vec3 col=tx.rgb*mix(vec3(1.),shade*vec3(1.,.98,.95),C)*ao+vec3(1.,.985,.95)*spc*.22*C;   /* warmer ivory as it folds */
+    float a=tx.a*inside;
+    gl_FragColor=vec4(min(col,1.)*a,a);
+  }`,{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false});
+  if(!G) return null;
+  const {gl,u}=G,uC=u('C'),uT=u('T'),uA=u('A');
+  let t0=0,on=false;
+  function texture(){
+    const r=cl.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*d),Hh=Math.round(r.height*d);
+    const c2=document.createElement('canvas');c2.width=W;c2.height=Hh;const x=c2.getContext('2d');
+    x.drawImage(im,0,0,W,Hh);
+    const cs=getComputedStyle(sp),sr=sp.getBoundingClientRect();
+    x.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;x.fillStyle=cs.color;x.textAlign='center';x.direction=lang==='ar'?'rtl':'ltr';x.textBaseline='alphabetic';
+    const m=x.measureText(sp.textContent),fa=m.fontBoundingBoxAscent||m.actualBoundingBoxAscent,fd=m.fontBoundingBoxDescent||m.actualBoundingBoxDescent;
+    const lh=parseFloat(cs.lineHeight)||sr.height;
+    x.save();x.scale(d,d);
+    x.fillText(sp.textContent,sr.left-r.left+sr.width/2,sr.top-r.top+(lh-(fa+fd))/2+fa);
+    x.restore();
+    const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
+    [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c2);
+    cv.width=Math.round(r.width*1.16*d);cv.height=Math.round(r.height*1.16*d);gl.viewport(0,0,cv.width,cv.height);
+    gl.uniform1f(uA,r.width/r.height);
+  }
+  const draw=t=>{const k=Math.min(1,(t-t0)/.95),c=1-Math.pow(1-k,2.2);gl.uniform1f(uC,c);gl.uniform1f(uT,t-t0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+  const check=loop(60,t=>{if(!t0)t0=t;draw(t)},()=>on);
+  return {start(){try{texture()}catch(e){return false}
+      if(gl.getError&&gl.getError()) {}
+      cl.append(cv);t0=0;gl.uniform1f(uC,0);gl.uniform1f(uT,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);cl.classList.add('gl');on=true;check();return true},
+    stop(){on=false;check();cv.remove()}};
+}
+let clothObj;
+const clothGL={start(){if(clothObj===undefined)try{clothObj=makeCloth()}catch(e){clothObj=null}return clothObj?clothObj.start():false},stop(){clothObj&&clothObj.stop()}};
 /* menu: the satin cloth blows away, the waiter brings the cocktail, the icons appear */
 onView($('#menu'),.5,async m=>{
   if(reduced){m.classList.add('bare','serve','slc');$$('.dish li').forEach(l=>l.classList.add('on'));return}
-  await wait(1100); m.classList.add('reveal'); try{$('#satinA').beginElement()}catch(e){}
-  await wait(1750); m.classList.add('bare');
+  await wait(1100);
+  const g=clothGL&&clothGL.start();
+  m.classList.add('reveal'); if(!g) try{$('#satinA').beginElement()}catch(e){}
+  await wait(g?1950:1750); m.classList.add('bare'); if(g) clothGL.stop();
   await wait(600); m.classList.add('serve');
   await wait(900);
   for(const li of $$('.dish li')){li.classList.add('on');await wait(650)}
