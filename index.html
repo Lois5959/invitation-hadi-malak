@@ -144,7 +144,8 @@ button{font:inherit;color:inherit}
 /* the verse card rises from the envelope */
 .card.vcard{position:absolute;left:18.311%;top:31.64%;width:62.462%;height:53.69%;margin:0;padding:0;border-radius:2.2cqw;transform:translateY(72%) rotate(-4deg);box-shadow:0 .3cqw .8cqw rgba(60,52,20,.2),0 1.6cqw 3cqw -1cqw rgba(60,52,20,.25)}
 .s-card .card.vcard{transform:translateY(-9%) rotate(-4deg);   /* a little askew in the envelope, its writing with it */transition:transform 1.8s cubic-bezier(.25,.7,.25,1)}
-.verse{position:absolute;left:7%;right:7%;top:22%;margin:0;text-align:center;font:400 4.35cqw/1.8 'Amiri Quran','Scheherazade New',serif;color:#3a3a20}
+.verse{position:absolute;left:10%;right:10%;top:16.8%;margin:0;text-align:center;font:400 4.15cqw/1.62 'Amiri Quran','Scheherazade New',serif;color:#3a3a20}
+.bsm.sdq{top:54.6%;padding:.15em .3em;line-height:1.75}   /* "صدق الله العلي العظيم" after the verse, in the Basmala's hand (31 Dec): everything stays on the card */
 .verse .vw,.bsm .vw{display:inline-block}
 /* each word comes out of a soft light, as in the reference film (client, 31 Dec): blurred, pale warm beige with a faint
    white halo, then it settles sharp in a warm dark ink; the next words already show, blurred, like a light passing over */
@@ -162,9 +163,9 @@ button{font:inherit;color:inherit}
 [dir=rtl] .t2 b{font:italic 400 3.3cqw/1 var(--amp);margin:0 .2em;vertical-align:.02em}
 [dir=rtl] .t3{font:400 1.85cqw/1 var(--eb);letter-spacing:0;text-transform:none}
 .film .et{opacity:0}
-.cap{position:absolute;left:50%;top:68.5%;transform:translateX(-50%);display:flex;align-items:center;gap:1.1cqw;white-space:nowrap;margin:0;font:italic 400 2.5cqw/1 var(--eb);color:#5f6036;opacity:0;transition:opacity 1.4s}
+.cap{position:absolute;left:50%;top:68.8%;transform:translateX(-50%);display:flex;align-items:center;gap:1.1cqw;white-space:nowrap;margin:0;font:italic 400 2.5cqw/1 var(--eb);color:#5f6036;opacity:0;transition:opacity 1.4s}
 [dir=rtl] .cap{font:400 2.8cqw/1.3 var(--eb)}
-.bsm{position:absolute;left:50%;top:2.6%;transform:translateX(-50%);margin:0;padding:.5em .3em;white-space:nowrap;font:600 3.25cqw/2 'Noto Nastaliq Urdu','Amiri Quran',serif;color:#3a3a20}   /* the Basmala in another hand than the verse and smaller (75 % of the verse): an opening line, the verse stays the main text (31 Dec) */
+.bsm{position:absolute;left:50%;top:.8%;transform:translateX(-50%);margin:0;padding:.5em .3em;white-space:nowrap;font:600 3.25cqw/2 'Noto Nastaliq Urdu','Amiri Quran',serif;color:#3a3a20}   /* the Basmala in another hand than the verse and smaller (75 % of the verse): an opening line, the verse stays the main text (31 Dec) */
 .cap::before,.cap::after{content:"";width:4.6cqw;border-top:1px solid #9a9a6a}
 .cap.show{opacity:1}
 .next{position:absolute;left:50%;top:84.5%;transform:translate(-50%,0);z-index:5;border:0;background:none;cursor:pointer;color:#34331f;opacity:0;transition:opacity 1s;padding:10px 18px;-webkit-tap-highlight-color:transparent}
@@ -184,6 +185,7 @@ button{font:inherit;color:inherit}
         <div class="e-pk"><div class="card vcard" id="vcard" data-frame>
           <p class="bsm" id="bsm" lang="ar" dir="rtl" aria-label="بسم الله الرحمن الرحيم">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
           <p class="verse" id="verse" lang="ar" dir="rtl">﴿وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً﴾</p>
+          <p class="bsm sdq" id="sdq" lang="ar" dir="rtl">صدق الله العلي العظيم</p>
           <p class="cap" id="cap" data-i18n="ref">Sourate Ar-Rûm, verset 21</p>
         </div></div>
         <img class="e-front" src="media/op-front.webp" alt="">
@@ -234,13 +236,13 @@ main{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:10px 18px
 .pn{font:400 clamp(15px,5.1vw,21px)/1.25 var(--script);white-space:nowrap}   /* narrower phones: a touch smaller, so the names and the & stay inside the frame */
 .pn .amp{font:400 1.12em/1 'Great Vibes','Baskervville',serif;color:#55581f;margin:0 .1em;vertical-align:-.02em}   /* an artistic & (31 Dec), still a clear & (the script's own read like a curl) */
 [dir=rtl] .pn{font:600 12px/2.1 var(--script);white-space:normal}
-[dir=rtl] .par{padding:0 6px}   /* clear of the frame, now that the و takes the bar's place */
+[dir=rtl] .par{padding:0 5px}   /* clear of the frame, now that the و takes the bar's place */
 .par .cap2{margin-top:5px;font-size:10.5px;letter-spacing:.2em;color:var(--ink)}
 [dir=rtl] .par .cap2{font-size:15.5px;font-weight:700;margin-top:0}
 /* no bar between the parents' names any more (the bride's father, 31 Dec): in Arabic an artistic و in its place,
    in French nothing in between, the & inside the names becomes the artistic one */
 .pj{display:block;width:6px}
-.pj-ar{display:none;width:46px;height:auto}
+.pj-ar{display:none;width:52px;height:auto}
 [dir=rtl] .pj{width:auto;margin-top:4px;padding:0 2px}
 [dir=rtl] .pj-ar{display:block}   /* the و of the mockup, traced into img/waw.svg (no font has it) */
 /* it is written with the names: from the left in French, from the right in Arabic (insets leave room for the swashes) */
@@ -884,7 +886,7 @@ if('mediaSession' in navigator){try{
 }catch(e){}}
 
 /* ---------- part 1 -> 2 : tap the closed envelope ---------- */
-const closed=$('#closed'),stage=$('#stage'),nx=$('#next'),cap=$('#cap'),bsm=$('#bsm'),verse=$('#verse');
+const closed=$('#closed'),stage=$('#stage'),nx=$('#next'),cap=$('#cap'),bsm=$('#bsm'),verse=$('#verse'),sdq=$('#sdq');
 const splitWords=el=>{const t=el.textContent.trim();el.textContent='';const out=[];
   t.split(' ').forEach((w,i)=>{if(i)el.append(' ');const sp=document.createElement('span');sp.className='vw';sp.textContent=w;el.append(sp);out.push(sp)});return out};
 /* writes the words one after the other, right to left; ms: time per letter */
@@ -898,13 +900,13 @@ function lightWords(ws,ms){
 let bsmWs=null,bsmDone=false;
 function writeBsm(){if(bsmDone)return;bsmDone=true;return lightWords(bsmWs,85)}
 /* the verse is written word by word, right to left, like a pen */
-const vws=splitWords(verse);bsmWs=splitWords(bsm);
+const vws=splitWords(verse);bsmWs=splitWords(bsm);const sdqWs=splitWords(sdq);
 function writeVerse(){return lightWords(vws,95)}
 let opened=false,went=false,shown=false;
 function finish(){
   if(shown) return; shown=true;
   stage.classList.add('ended','s-flap','s-open','s-flowers','s-card');
-  vws.concat(bsmWs).forEach(c=>c.classList.add('on'));
+  vws.concat(bsmWs,sdqWs).forEach(c=>c.classList.add('on'));
   cap.classList.add('show'); writeBsm();
   if(!smoke.classList.contains('on')){setSmoke(1.4,.28);smoke.classList.add('on')}
   nx.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>nx.classList.add('show')));
@@ -923,6 +925,7 @@ async function openScene(){
   await step(null,1700);
   writeBsm(); await step(null,2350);                            /* the Basmala on the card, then the verse */
   await writeVerse();
+  await step(null,450); await lightWords(sdqWs,85);           /* then صدق الله العلي العظيم */
   cap.classList.add('show'); smoke.classList.add('on');   /* the verse is written in the smoke that came out of the envelope */
   await step(null,900); finish();
 }
@@ -933,7 +936,7 @@ function openEnv(){
   stage.classList.add('opened'); root.classList.add('envopen');
   ['media/op-flap.webp','media/op-body.webp','media/op-front.webp','media/op-lilies.webp','media/op-bouquet.webp','media/mist-a.webp','media/mist-b.webp','media/mist-glow.webp'].forEach(u=>{const i=new Image();i.src=u});
   setTimeout(openScene,reduced?0:ZOOM_MS);
-  setTimeout(finish,reduced?50:20100);   /* safety net */
+  setTimeout(finish,reduced?50:22500);   /* safety net */
 }
 /* the closed envelope: large in the middle of the screen, on the paper background (phone: wider than the screen, as in the reference) */
 function fit(){

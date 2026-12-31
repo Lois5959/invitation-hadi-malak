@@ -14,7 +14,7 @@ l'enveloppe et le bouquet s'épanouit à partir d'un point puis ses brins s'allo
 « enveloppe + fleurs », fond ramené à la couleur de la page ; `op-bouquet.webp` détouré dans la photo nette du bouquet
 envoyée par la cliente le 31 déc.), la carte (un peu de travers, ses écritures avec elle) sort de l'enveloppe, la Basmala (en nastaliq, Noto Nastaliq Urdu, pour bien
 se distinguer du verset en Amiri Quran) s'y écrit de droite à gauche, puis le verset mot à mot, de droite à gauche (chaque mot apparaît flou et beige pâle, avec un léger halo
-blanc, puis devient net dans une encre brun foncé ; les mots suivants se voient déjà, flous, comme dans le film d'origine) ; puis la référence de la sourate et la flèche.
+blanc, puis devient net dans une encre brun foncé ; les mots suivants se voient déjà, flous, comme dans le film d'origine), puis « صدق الله العلي العظيم » dans l'écriture de la Basmala ; puis la référence de la sourate et la flèche.
 Texte du faire-part qui s'écrit (lettre par lettre en français, mot par mot de droite à gauche en arabe), sceau à huit
 lobes (`img/seal.webp`) avec la date puis les mains, carte nuage pour « Google Maps / calendrier » (`img/cloud.webp`)
 dont les icônes grossissent un instant, eau de la fontaine, rouleau fermé au milieu de la carte puis ruban qui se dénoue
@@ -216,9 +216,15 @@ Liens à envoyer aux invités :
 
 0 € pour un usage personnel : Vercel Hobby + Google Apps Script (compte Google gratuit).
 
+### Fin du verset (31 déc.)
+« صدق الله العلي العظيم » s'écrit sur la carte après le verset, même écriture que la Basmala (Noto Nastaliq Urdu,
+classe `.bsm.sdq`), mot par mot de droite à gauche comme le verset. Pour que tout tienne sur la carte, la Basmala est
+remontée, le verset un peu resserré (interligne 1.62, corps 4.15cqw, même coupe en 3 lignes) et la légende descend
+sous la nouvelle ligne. Le bas de la carte reste caché par la poche de l'enveloppe : ne rien ajouter sous la légende.
+
 ### Noms des parents (31 déc.)
 Plus de barre entre les noms des parents ni de filet au-dessus des prénoms du couple (demande du père de la mariée).
 En arabe, un « و » calligraphié prend la place de la barre : il est redessiné d'après la maquette de la cliente
-(`img/waw.svg`, vectorisé ; aucune police ne l'a) et s'écrit de droite à gauche avec les noms. En français, rien au
+(`img/waw.svg`, vectorisé depuis le 2e « و » envoyé par la cliente, affiché à 52 px ; aucune police ne l'a) et s'écrit de droite à gauche avec les noms. En français, rien au
 milieu : le « & » des noms (« Ali & Ahlam », « Hassan & Maha ») est en Great Vibes, une écriture calligraphiée
 (seul ce signe est chargé depuis Google Fonts, paramètre `text=`).
