@@ -1151,18 +1151,20 @@ function loop(fps,draw,active){       /* draws at most `fps` times a second, onl
     vec2 q=vec2(fb(p+vec2(0.,t*.6)),fb(p+vec2(5.2,1.3-t*.5)));                   /* a slow current that curls it */
     float d=fb(p*1.3+1.9*q+vec2(t*.35,0.));            /* the vapour itself, changing shape as it goes */
     float life=n(vec2(uv.x*1.4+7.,p.y*.5+t*.3));       /* thicker here, evaporated there */
-    float dens=smoothstep(.44-.1*K,.86,d)*(.25+.75*smoothstep(.3,.75,life));   /* more of it when there is more */
+    float dens=smoothstep(.42-.14*K,.86,d)*(.3+.7*smoothstep(.3,.75,life));   /* more of it when there is more */
     float c=abs(uv.x-.5)*2.;
     float kb=clamp((K-.75)/.25,0.,1.);                 /* the burst at the arrow also reaches further in */
-    float side=min(1.,.06+.94*smoothstep(.22-.18*kb,.95,c)+.22*kb);   /* mostly at the sides, a trace in the centre over the cards */
+    float side=min(1.,.11+.89*smoothstep(.2-.16*kb,.92,c)+.22*kb);   /* mostly at the sides, a trace in the centre over the cards */
     vec2 dv=(uv-E)*vec2(1.,ar); float r=length(dv);    /* at the opening it comes out of the envelope (E) */
     float R0=mix(.18,1.5,D);                            /* and spreads over the screen (D: 0 -> 1 in ~5 s) */
     float mask=mix(smoothstep(R0,R0*.3,r),side,smoothstep(.4,1.,D));
-    float low=1.-.45*uv.y;                             /* a little more low on the screen: higher up it has evaporated */
-    float a=dens*mask*low*(.18+.62*K)*(1.+.8*(1.-smoothstep(.3,1.,D)));   /* denser as it comes out, thinner as it spreads */
+    float low=1.-.35*uv.y;                             /* a little more low on the screen: higher up it has evaporated */
+    float a=dens*mask*low*(.32+.75*K)*(1.+.7*(1.-smoothstep(.3,1.,D)));   /* denser as it comes out, thinner as it spreads */
     if(!(a>=0.)) a=0.;                                 /* a NaN from the graphics card counts as no smoke (some cards turn NaN into white) */
-    a=min(a,.72);
-    gl_FragColor=vec4(vec3(a),a);
+    a=min(a,.82);
+    /* white, with a pearl-grey shade in its thickest parts: on the cream paper that is what shows its volume (31 Dec: more visible everywhere) */
+    vec3 col=mix(vec3(1.),vec3(.84,.835,.825),smoothstep(.58,.93,d));
+    gl_FragColor=vec4(col*a,a);
   }`,{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
   if(!G){box.remove();return}
   const {gl,u}=G,uR=u('R'),uT=u('T'),uS=u('S'),uK=u('K'),uD=u('D'),uE=u('E');
