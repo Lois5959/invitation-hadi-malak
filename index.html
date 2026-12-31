@@ -111,8 +111,10 @@ button{font:inherit;color:inherit}
 /* closed: only the closed envelope; it grows to the open envelope's height while the camera pulls back */
 .js .e-lil,.js .e-oflap,.js .e-obody,.js .e-front,.js .e-bq{opacity:0}
 .js .e-oflap{transform:perspective(150cqw) rotateX(-90deg)}
-.js .e-lil{clip-path:inset(100% 0 0 0);transform:translateY(4%)}
-.js .e-bq{transform:scale(.9) translateY(3%);transform-origin:40% 20%}
+/* the flowers grow, as in the reference film: the lilies' stems come up from behind the flap and the heads open as they rise;
+   the bouquet grows out of one point at the envelope's edge, then its hanging strands lengthen */
+.js .e-lil{clip-path:inset(100% 0 0 0);transform:scale(.4) rotate(-5deg);transform-origin:50% 88%}
+.js .e-bq{clip-path:inset(0 0 37% 0);transform:scale(.05) rotate(-12deg);transform-origin:45% 30%}
 .opened .e-closed{transform:none;transition:transform 1.15s cubic-bezier(0,0,.5,1)}
 /* the flap lifts towards us, then the open flap folds back above the envelope */
 .e-cflap{transform:perspective(150cqw) rotateX(0deg)}
@@ -122,20 +124,33 @@ button{font:inherit;color:inherit}
 .s-flap .e-oflap{opacity:1;transform:perspective(150cqw) rotateX(0deg);transition:transform .65s cubic-bezier(.15,.45,.35,1) .48s,opacity 0s .48s}
 .s-flap .e-closed{pointer-events:none}
 .s-open .e-closed{visibility:hidden}
-/* the calla lilies rise from behind, the bouquet appears */
-.s-flowers .e-lil{opacity:1;clip-path:inset(0 0 0 0);transform:none;transition:clip-path 1.5s cubic-bezier(.3,.6,.3,1),transform 1.5s cubic-bezier(.3,.6,.3,1),opacity .4s}
-.s-flowers .e-bq{opacity:1;transform:none;transition:opacity 1.1s ease .35s,transform 1.4s cubic-bezier(.2,.7,.3,1) .35s}
+/* the calla lilies grow from behind, the bouquet blooms (about 1 s after the light, as in the film) */
+.s-flowers .e-lil{opacity:1;clip-path:inset(0 0 0 0);transform:none;transition:clip-path 1.2s cubic-bezier(.35,.5,.3,1) .6s,transform 1.9s cubic-bezier(.2,.7,.25,1) .6s,opacity .25s ease .6s}
+.s-flowers .e-bq{opacity:1;clip-path:inset(0 0 0 0);transform:none;transition:opacity .35s ease .8s,transform 1.6s cubic-bezier(.16,.8,.25,1) .8s,clip-path 1.3s cubic-bezier(.4,.2,.4,1) 1.5s}
+/* as the flap opens, a soft light rises from the pocket over the magnolias, like a vapour (client, 31 Dec, reference film
+   1-4 s): two columns rise one after the other, widen and evaporate; a glow at the mouth. Gone once the card is up. */
+.e-mist{left:28%;top:12%;width:36%;height:46%;opacity:0}
+.e-mist img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform-origin:50% 100%}
+.e-glow{left:30%;top:51%;width:36%;height:9%;opacity:0}
+.s-flap .e-mist{opacity:1;transition:opacity 1s ease .7s}
+.s-flap .e-glow{opacity:.5;transition:opacity 1.2s ease .8s}
+.s-flap .e-mist .m1{animation:mrise 3.6s cubic-bezier(.3,.2,.4,1) .7s infinite}
+.s-flap .e-mist .m2{animation:mrise 3.6s cubic-bezier(.3,.2,.4,1) 2.5s infinite}
+@keyframes mrise{0%{opacity:0;transform:translateY(24%) scale(.8,.65)}22%{opacity:.85}65%{opacity:.6}100%{opacity:0;transform:translateY(-16%) scale(1.22,1.12)}}
+.s-card .e-mist{opacity:0;transition:opacity 2.2s ease 1s}
+.s-card .e-glow{opacity:0;transition:opacity .7s ease}
+.ended .e-mist,.ended .e-glow{display:none}
 /* the verse card rises from the envelope */
 .card.vcard{position:absolute;left:18.311%;top:31.64%;width:62.462%;height:53.69%;margin:0;padding:0;border-radius:2.2cqw;transform:translateY(72%) rotate(-4deg);box-shadow:0 .3cqw .8cqw rgba(60,52,20,.2),0 1.6cqw 3cqw -1cqw rgba(60,52,20,.25)}
 .s-card .card.vcard{transform:translateY(-9%) rotate(-4deg);   /* a little askew in the envelope, its writing with it */transition:transform 1.8s cubic-bezier(.25,.7,.25,1)}
 .verse{position:absolute;left:7%;right:7%;top:22%;margin:0;text-align:center;font:400 4.35cqw/1.8 'Amiri Quran','Scheherazade New',serif;color:#3a3a20}
 .verse .vw,.bsm .vw{display:inline-block}
-/* each word comes out of a soft golden light: blurred and pale, it glows, then settles sharp and dark (as in the original film);
-   the next words already show faintly, like a light passing over the card */
-.js .verse .vw,.js .bsm .vw{opacity:0;filter:blur(.32em);color:#b08a32;text-shadow:0 0 .3em rgba(222,176,72,.8),0 0 .9em rgba(238,200,110,.6)}
-.js .verse .vw.pre,.js .bsm .vw.pre{opacity:.28;transition:opacity .9s ease}
-.js .verse .vw.on,.js .bsm .vw.on{opacity:1;filter:blur(0);color:#3a3a20;text-shadow:0 0 0 rgba(222,176,72,0),0 0 0 rgba(238,200,110,0);
-  transition:opacity .5s ease,filter 1.1s cubic-bezier(.3,.6,.4,1),color 1.9s ease .35s,text-shadow 2.4s ease .3s}
+/* each word comes out of a soft light, as in the reference film (client, 31 Dec): blurred, pale warm beige with a faint
+   white halo, then it settles sharp in a warm dark ink; the next words already show, blurred, like a light passing over */
+.js .verse .vw,.js .bsm .vw{opacity:0;filter:blur(.15em);color:#aa9b76;text-shadow:0 0 .35em rgba(255,251,238,.7)}
+.js .verse .vw.pre,.js .bsm .vw.pre{opacity:.8;transition:opacity .9s ease}
+.js .verse .vw.on,.js .bsm .vw.on{opacity:1;filter:blur(0);color:#45381a;text-shadow:0 0 0 rgba(255,251,238,0);
+  transition:opacity .5s ease,filter 1.2s cubic-bezier(.3,.6,.4,1),color 1.8s ease .3s,text-shadow 2s ease .3s}
 .et{position:absolute;left:49.61%;transform:translate(-50%,-50%);white-space:nowrap;margin:0;color:#e2dabb;text-align:center;pointer-events:none;transition:opacity .6s ease .1s;text-shadow:0 1px 0 rgba(30,32,10,.25)}
 .t1{top:50.03%;font:500 1.15cqw/1 var(--eb);text-transform:uppercase;letter-spacing:.24em}
 .t2{top:53.83%;font:400 4.4cqw/1.3 var(--script)}
@@ -164,12 +179,14 @@ button{font:inherit;color:inherit}
         <img class="e-lil" src="media/op-lilies.webp" alt="">
         <img class="e-oflap" src="media/op-flap.webp" alt="">
         <img class="e-obody" src="media/op-body.webp" alt="">
+        <div class="e-mist" aria-hidden="true"><img class="m1" src="media/mist-a.webp" alt=""><img class="m2" src="media/mist-b.webp" alt=""></div>
         <div class="e-pk"><div class="card vcard" id="vcard" data-frame>
           <p class="bsm" id="bsm" lang="ar" dir="rtl" aria-label="بسم الله الرحمن الرحيم">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
           <p class="verse" id="verse" lang="ar" dir="rtl">﴿وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً﴾</p>
           <p class="cap" id="cap" data-i18n="ref">Sourate Ar-Rûm, verset 21</p>
         </div></div>
         <img class="e-front" src="media/op-front.webp" alt="">
+        <img class="e-glow" src="media/mist-glow.webp" alt="" aria-hidden="true">
         <img class="e-bq" src="media/op-bouquet.webp" alt="">
         <div class="e-closed"><img class="e-cbody" src="media/env-closed-body.webp" alt=""><img class="e-cflap" src="media/env-closed-flap.webp" alt=""><img class="e-cfull" src="media/env-closed.webp" alt=""></div>
       </div>
@@ -891,7 +908,7 @@ async function openScene(){
   await step('s-flap',80);                                      /* the flap lifts and folds back */
   await step('s-open',1200);
   await step('s-flowers',0);                                    /* lilies rise, the bouquet appears */
-  await step('s-card',1500);                                    /* the card rises from the envelope */
+  await step('s-card',2600);                                    /* the card rises from the envelope (after ~2.5 s of light) */
   await step(null,1700);
   writeBsm(); await step(null,2350);                            /* the Basmala on the card, then the verse */
   await writeVerse();
@@ -903,9 +920,9 @@ function openEnv(){
   s1.currentTime=0; switchTo(s1);           /* sound 1 starts with 1 s of silence: the music comes in as the zoom ends */
   closed.classList.add('out'); setTimeout(()=>closed.hidden=true,400);
   stage.classList.add('opened'); root.classList.add('envopen');
-  ['media/op-flap.webp','media/op-body.webp','media/op-front.webp','media/op-lilies.webp','media/op-bouquet.webp'].forEach(u=>{const i=new Image();i.src=u});
+  ['media/op-flap.webp','media/op-body.webp','media/op-front.webp','media/op-lilies.webp','media/op-bouquet.webp','media/mist-a.webp','media/mist-b.webp','media/mist-glow.webp'].forEach(u=>{const i=new Image();i.src=u});
   setTimeout(openScene,reduced?0:ZOOM_MS);
-  setTimeout(finish,reduced?50:19000);   /* safety net */
+  setTimeout(finish,reduced?50:20100);   /* safety net */
 }
 /* the closed envelope: large in the middle of the screen, on the paper background (phone: wider than the screen, as in the reference) */
 function fit(){

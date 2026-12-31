@@ -7,11 +7,13 @@ compte à rebours en direct (son 2).
 
 Les animations reproduisent la vidéo de référence, à partir des images fournies par la cliente (plus de vidéo) :
 enveloppe fermée, plus large que l'écran du téléphone comme dans la référence (`media/env-closed*.webp`), qui recule, puis son rabat se lève et se replie
-derrière (`media/op-flap.webp`, `op-body.webp`, `op-front.webp`), les arums montent de derrière l'enveloppe et le bouquet
-apparaît (`op-lilies.webp`, `op-bouquet.webp`, découpés dans l'image « enveloppe + fleurs », fond ramené à la couleur
-de la page), la carte (un peu de travers, ses écritures avec elle) sort de l'enveloppe, la Basmala (police Amiri Quran)
-s'y écrit de droite à gauche, puis le verset mot à mot, de droite à gauche (chaque mot sort d'une lumière dorée floue
-puis devient net et foncé, les mots suivants apparaissent déjà en transparence, comme dans le film d'origine) ; puis la référence de la sourate et la flèche.
+derrière (`media/op-flap.webp`, `op-body.webp`, `op-front.webp` ; à l'intérieur, les magnolias épanouis de la vidéo de
+référence, sans sa vapeur, recalés sur l'image fixe de la cliente), une lumière douce monte de la poche comme une vapeur
+(`media/mist-a.webp`, `mist-b.webp`, `mist-glow.webp`, animations CSS, environ 2,5 s), les arums poussent de derrière
+l'enveloppe et le bouquet s'épanouit à partir d'un point puis ses brins s'allongent (`op-lilies.webp`, `op-bouquet.webp`,
+découpés dans l'image « enveloppe + fleurs », fond ramené à la couleur de la page), la carte (un peu de travers, ses écritures avec elle) sort de l'enveloppe, la Basmala (police Amiri Quran)
+s'y écrit de droite à gauche, puis le verset mot à mot, de droite à gauche (chaque mot apparaît flou et beige pâle, avec un léger halo
+blanc, puis devient net dans une encre brun foncé ; les mots suivants se voient déjà, flous, comme dans le film d'origine) ; puis la référence de la sourate et la flèche.
 Texte du faire-part qui s'écrit (lettre par lettre en français, mot par mot de droite à gauche en arabe), sceau à huit
 lobes (`img/seal.webp`) avec la date puis les mains, carte nuage pour « Google Maps / calendrier » (`img/cloud.webp`)
 dont les icônes grossissent un instant, eau de la fontaine, rouleau fermé au milieu de la carte puis ruban qui se dénoue
