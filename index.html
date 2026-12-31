@@ -900,7 +900,7 @@ function finish(){
   stage.classList.add('ended','s-flap','s-open','s-flowers','s-card');
   vws.concat(bsmWs).forEach(c=>c.classList.add('on'));
   cap.classList.add('show'); writeBsm();
-  if(!smoke.classList.contains('on')){setSmoke(.5,.28);smoke.classList.add('on')}
+  if(!smoke.classList.contains('on')){setSmoke(.55,.28);smoke.classList.add('on')}
   nx.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>nx.classList.add('show')));
 }
 /* the opening, after the camera has pulled back: flap, flowers, Basmala, card, verse */
@@ -911,12 +911,13 @@ async function openScene(){
   try{document.fonts&&document.fonts.load('400 20px "Amiri Quran"','وَمِنْ')}catch(e){}
   await step('s-flap',80);                                      /* the flap lifts and folds back */
   await step('s-open',1200);
+  setSmoke(.6,.9,$('#env')); smoke.classList.add('on');   /* the white smoke comes out of the envelope as it opens, then spreads over the screen */
   await step('s-flowers',0);                                    /* lilies rise, the bouquet appears */
   await step('s-card',2600);                                    /* the card rises from the envelope (after ~2.5 s of light) */
   await step(null,1700);
   writeBsm(); await step(null,2350);                            /* the Basmala on the card, then the verse */
   await writeVerse();
-  cap.classList.add('show'); setSmoke(.5,.28); smoke.classList.add('on');   /* verse written: the smoke rises little by little */
+  cap.classList.add('show'); smoke.classList.add('on');   /* the verse is written in the smoke that came out of the envelope */
   await step(null,900); finish();
 }
 function openEnv(){
@@ -1139,7 +1140,7 @@ function loop(fps,draw,active){       /* draws at most `fps` times a second, onl
   const cv=document.createElement('canvas'); box.append(cv);
   /* kept light for every graphics card: 13 noise lookups a pixel, at most ~120 000 pixels drawn (the vapour is soft:
      it is drawn small and scaled up). A heavy shader here once made computer screens go white. */
-  const G=glSetup(cv,'\n#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#endif\nuniform vec2 R;uniform float T,S,K;'+NOISE+`   /* highp: the time keeps its precision after a long visit */
+  const G=glSetup(cv,'\n#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#endif\nuniform vec2 R,E;uniform float T,S,K,D;'+NOISE+`   /* highp: the time keeps its precision after a long visit */
   float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+vec2(2.3,7.1);a*=.5;}return s;}
   void main(){
     vec2 uv=vec2(v.x,1.-v.y);                          /* 0 at the bottom of the screen */
@@ -1148,27 +1149,33 @@ function loop(fps,draw,active){       /* draws at most `fps` times a second, onl
     vec2 q=vec2(fb(p+vec2(0.,t*.6)),fb(p+vec2(5.2,1.3-t*.5)));                   /* a slow current that curls it */
     float d=fb(p*1.3+1.9*q+vec2(t*.35,0.));            /* the vapour itself, changing shape as it goes */
     float life=n(vec2(uv.x*1.4+7.,p.y*.5+t*.3));       /* thicker here, evaporated there */
-    float dens=smoothstep(.42,.86,d)*(.25+.75*smoothstep(.3,.75,life));
+    float dens=smoothstep(.44-.1*K,.86,d)*(.25+.75*smoothstep(.3,.75,life));   /* more of it when there is more */
     float c=abs(uv.x-.5)*2.;
-    float side=.06+.94*smoothstep(.22,.95,c);          /* mostly at the sides, a trace in the centre over the cards */
+    float kb=clamp((K-.75)/.25,0.,1.);                 /* the burst at the arrow also reaches further in */
+    float side=min(1.,.06+.94*smoothstep(.22-.18*kb,.95,c)+.22*kb);   /* mostly at the sides, a trace in the centre over the cards */
+    vec2 dv=(uv-E)*vec2(1.,ar); float r=length(dv);    /* at the opening it comes out of the envelope (E) */
+    float R0=mix(.18,1.5,D);                            /* and spreads over the screen (D: 0 -> 1 in ~5 s) */
+    float mask=mix(smoothstep(R0,R0*.3,r),side,smoothstep(.4,1.,D));
     float low=1.-.45*uv.y;                             /* a little more low on the screen: higher up it has evaporated */
-    float a=dens*side*low*(.36+.34*K);
+    float a=dens*mask*low*(.18+.62*K)*(1.+.8*(1.-smoothstep(.3,1.,D)));   /* denser as it comes out, thinner as it spreads */
     if(!(a>=0.)) a=0.;                                 /* a NaN from the graphics card counts as no smoke (some cards turn NaN into white) */
-    a=min(a,.6);
+    a=min(a,.72);
     gl_FragColor=vec4(vec3(a),a);
   }`,{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
   if(!G){box.remove();return}
-  const {gl,u}=G,uR=u('R'),uT=u('T'),uS=u('S'),uK=u('K');
+  const {gl,u}=G,uR=u('R'),uT=u('T'),uS=u('S'),uK=u('K'),uD=u('D'),uE=u('E');
   const size=()=>{const k=Math.max(1.5,Math.sqrt(innerWidth*innerHeight/120000));cv.width=Math.ceil(innerWidth/k);cv.height=Math.ceil(innerHeight/k);gl.viewport(0,0,cv.width,cv.height)};
   size();addEventListener('resize',size);
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();box.remove()});   /* the graphics card gave up: no smoke rather than a broken page */
   let offAt=0,kNow=0,kGoal=0,kRate=1,tPrev=0;
-  setSmoke=(k,rate)=>{kGoal=k;kRate=rate||1};
+  let dStart=0,ex=.5,ey=.5;
+  setSmoke=(k,rate,from)=>{kGoal=k;kRate=rate||1;
+    if(from){const r=from.getBoundingClientRect();ex=(r.left+r.width*.49)/innerWidth;ey=1-(r.top+r.height*.557)/innerHeight;dStart=performance.now()/1000}};   /* from: the envelope, whose mouth it comes out of */
   let frames=0;const px=new Uint8Array(4);
   const sane=()=>{let full=0;for(let i=0;i<5;i++)for(let j=0;j<5;j++){gl.readPixels(Math.floor(cv.width*(i+.5)/5),Math.floor(cv.height*(j+.5)/5),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(px[3]>240)full++}
     return full<18};
   const check=loop(24,t=>{const dt=tPrev?Math.min(.1,t-tPrev):0;tPrev=t;kNow+=(kGoal-kNow)*Math.min(1,dt*kRate);
-    gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,t);gl.uniform1f(uS,-scrollY/innerHeight);gl.uniform1f(uK,kNow);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,t);gl.uniform1f(uS,-scrollY/innerHeight);gl.uniform1f(uK,kNow);gl.uniform1f(uD,dStart?Math.min(1,(t-dStart)/5.5):1);gl.uniform2f(uE,ex,ey);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     frames++;if((frames===2||frames===40)&&!sane()){box.remove();console.warn('smoke disabled: the graphics card draws it opaque')}},
     ()=>box.classList.contains('on')||performance.now()-offAt<3000);
   new MutationObserver(()=>{if(!box.classList.contains('on'))offAt=performance.now();check();setTimeout(check,3100)}).observe(box,{attributes:true,attributeFilter:['class']});
