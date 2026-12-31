@@ -315,9 +315,7 @@ html:not(.js) .badge .hd{opacity:1;transform:none}
 .steps time{font:700 clamp(11.5px,4.1cqw,14.5px)/1.4 var(--eb);color:var(--ink);text-align:end}
 .steps span{font:italic 400 clamp(11px,3.9cqw,14.5px)/1.3 var(--eb);white-space:nowrap}   /* each title on one line */
 [dir=rtl] .steps time{font-size:clamp(11.5px,4cqw,14px);white-space:nowrap}
-[dir=rtl] .steps li{grid-template-columns:4.6em minmax(0,1fr)}   /* 12-hour clock: "٣:٣٠ مساءً" on one line */
-[dir=rtl] .steps li:not(:last-child)::after{inset-inline-start:calc(4.6em + 3px)}
-[dir=rtl] .steps span{font-size:clamp(10.5px,3.42cqw,12.8px);line-height:1.7}   /* a touch smaller since the hours are wider (12-hour clock) */
+[dir=rtl] .steps span{font-size:clamp(11px,3.7cqw,13.5px);line-height:1.7}
 .vase{position:absolute;inset-inline-start:2%;top:16.5%;width:23%;transform:rotate(-4.5deg)}   /* upright on screen: the card itself is turned 4.5deg */
 .cockw{position:absolute;right:7%;bottom:4.5%;width:25cqw;aspect-ratio:296/335;direction:ltr;transform:rotate(-4.5deg)}
 [dir=rtl] .cockw{right:auto;left:7%}
@@ -705,8 +703,8 @@ const AR={
   from:'رسالة من',names:'هادي وملاك',open:'افتح الدعوة',ref:'سورة الروم، الآية 21',
   hon:'يتشرّف',p1:'السيد علي والسيدة أحلام',p1f:'قطيش',p2:'السيد حسن والسيدة مها',p2f:'خليل',
   req:'بدعوتكم لحضور عقد قِران نجليهما',g:'هادي قطيش',amp:'و',b:'ملاك خليل',
-  cer:'مراسم عقد القران',time:'3:30 مساءً',place:'أسينيه، الكيلومتر 12، ساحل العاج',maps:'افتحوا الموقع',cal:'احفظوا الموعد',
-  prog:'برنامجُ الحفل',t1:'3:30 مساءً',t2:'4:00 مساءً',t3:'5:00 مساءً',t4:'6:00 مساءً',t5:'6:30 مساءً',t6:'7:00 مساءً',   /* 12-hour clock (client, 31 Dec) */
+  cer:'مراسم عقد القران',time:'3:30 م',place:'أسينيه، الكيلومتر 12، ساحل العاج',maps:'افتحوا الموقع',cal:'احفظوا الموعد',
+  prog:'برنامجُ الحفل',t1:'3:30 م',t2:'4:00 م',t3:'5:00 م',t4:'6:00 م',t5:'6:30 م',t6:'7:00 م',   /* 12-hour clock, "م" rather than "مساءً" (client, 31 Dec) */
   s1:'موعدُ لقاء الأحبّة',s2:'وعدُ العمر',s3:'بين عبق المذاق وعذوبة الأحاديث',s4:'لحظاتٌ تجمع الأحبة وتخلّدها الذاكرة',s5:'وللفرح مذاقٌ حين نتقاسمه',s6:'عناقٌ تختتم به حكاية اللقاء',
   style:'لكم حرية الأناقة، ولنا شرف حضوركم، وللفرح أن يكتمل بابتسامتكم!',dress:'الزي المعتمد',
   info:'تنويه بكل محبة',i1a:'رغبةً منّا في أن نعيش فرحتنا في أجواء هادئة ودافئة، اخترنا أن يكون احتفالنا مخصّصًا ',i1h:'للكبار فقط',i1b:'.',
