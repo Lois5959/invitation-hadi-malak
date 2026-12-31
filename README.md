@@ -215,3 +215,10 @@ Liens à envoyer aux invités :
 ## Coût
 
 0 € pour un usage personnel : Vercel Hobby + Google Apps Script (compte Google gratuit).
+
+### Noms des parents (31 déc.)
+Plus de barre entre les noms des parents ni de filet au-dessus des prénoms du couple (demande du père de la mariée).
+En arabe, un « و » calligraphié prend la place de la barre : il est redessiné d'après la maquette de la cliente
+(`img/waw.svg`, vectorisé ; aucune police ne l'a) et s'écrit de droite à gauche avec les noms. En français, rien au
+milieu : le « & » des noms (« Ali & Ahlam », « Hassan & Maha ») est en Great Vibes, une écriture calligraphiée
+(seul ce signe est chargé depuis Google Fonts, paramètre `text=`).
