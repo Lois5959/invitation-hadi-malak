@@ -231,6 +231,7 @@ main{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:10px 18px
 .hon{font:700 20px/1.6 var(--eb);color:var(--olive);margin-bottom:10px}
 .par{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
 .pn{font:400 21px/1.25 var(--script);white-space:nowrap}
+.pn .amp{font:italic 400 .78em/1 var(--amp);margin:0 .05em;vertical-align:.04em}   /* a real &: the script's own reads like a curl (client, 31 Dec) */
 [dir=rtl] .pn{font:600 13.5px/2.1 var(--script);white-space:normal}
 .par .cap2{margin-top:5px;font-size:10.5px;letter-spacing:.2em;color:var(--ink)}
 [dir=rtl] .par .cap2{font-size:15.5px;font-weight:700;margin-top:0}
@@ -516,9 +517,9 @@ html:not(.js) .mono .rg{stroke-dashoffset:0}
       <div class="card inv" data-frame>
         <p class="hon ty" data-i18n="hon"></p>
         <div class="par">
-          <div><p class="pn ty" data-g="1" data-i18n="p1">Ali &amp; Ahlam</p><p class="cap2 ty" data-g="2" data-i18n="p1f">Koteich</p></div>
+          <div><p class="pn ty" data-g="1" data-i18n="p1">Ali <span class="amp">&amp;</span> Ahlam</p><p class="cap2 ty" data-g="2" data-i18n="p1f">Koteich</p></div>
           <i class="vr"></i>
-          <div><p class="pn ty" data-g="1" data-i18n="p2">Hassan &amp; Maha</p><p class="cap2 ty" data-g="2" data-i18n="p2f">Khalil</p></div>
+          <div><p class="pn ty" data-g="1" data-i18n="p2">Hassan <span class="amp">&amp;</span> Maha</p><p class="cap2 ty" data-g="2" data-i18n="p2f">Khalil</p></div>
         </div>
         <p class="lead ty" data-g="3" data-i18n="req">Ont l’honneur de vous inviter
 à la célébration du mariage religieux
@@ -756,11 +757,14 @@ function prepType(el){
     if(/^\s+$/.test(p)){el.append(p);return}
     const w=document.createElement('span');w.className='w';
     if(lang==='ar'){const c=document.createElement('span');c.className='c';c.textContent=p;w.append(c)}   /* Arabic: word by word, so letters stay joined */
-    else for(const ch of p){const c=document.createElement('span');c.className='c';c.textContent=ch;w.append(c)}
+    else for(const ch of p){const c=document.createElement('span');c.className=ch==='&'?'c amp':'c';c.textContent=ch;w.append(c)}   /* & in the classic italic, not the script's */
     el.append(w);
   });
 }
-function prepAll(){ if(!reduced) $$('.ty').forEach(e=>{const g=e.closest('[data-tyg]');if(!g||!g.dataset.started) prepType(e)}) }
+function prepAll(){
+  if(!reduced) $$('.ty').forEach(e=>{const g=e.closest('[data-tyg]');if(!g||!g.dataset.started) prepType(e)});
+  else $$('.pn').forEach(e=>{if(!e.querySelector('.amp')) e.innerHTML=e.innerHTML.replace(/&amp;/g,'<span class="amp">&amp;</span>')});   /* no typing: same & */
+}
 function typeEl(el,cps){
   const cs=[...el.querySelectorAll('.c')];
   if(lang==='ar') return new Promise(res=>{let i=0;(function step(){        /* Arabic: the pen runs through each word, right to left */
