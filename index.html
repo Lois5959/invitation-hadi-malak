@@ -902,7 +902,7 @@ function finish(){
   stage.classList.add('ended','s-flap','s-open','s-flowers','s-card');
   vws.concat(bsmWs).forEach(c=>c.classList.add('on'));
   cap.classList.add('show'); writeBsm();
-  if(!smoke.classList.contains('on')){setSmoke(.55,.28);smoke.classList.add('on')}
+  if(!smoke.classList.contains('on')){setSmoke(1.4,.28);smoke.classList.add('on')}
   nx.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>nx.classList.add('show')));
 }
 /* the opening, after the camera has pulled back: flap, flowers, Basmala, card, verse */
@@ -962,8 +962,7 @@ function go(){
   switchTo(s2,700);                                 /* sound 1 fades out, sound 2 takes over (this tap lets the phone play it) */
   sb.hidden=false; nx.classList.remove('show'); setTimeout(()=>nx.hidden=true,900);
   root.classList.add('gone');
-  setSmoke(1,1.4); smoke.classList.add('on');      /* abundant from the arrow... */
-  setTimeout(()=>setSmoke(.72,.35),reduced?0:4800); /* ...then well present over the whole page */
+  setSmoke(1.5,1.4); smoke.classList.add('on');    /* abundant from the arrow, and it stays so all the way down until "Avec amour" (31 Dec) */
   root.classList.remove('locked');
   const y=$('#invite').getBoundingClientRect().top+scrollY-30;
   if(reduced) scrollTo(0,y); else setTimeout(()=>scrollToY(y,2000),1300);
@@ -1153,7 +1152,7 @@ function loop(fps,draw,active){       /* draws at most `fps` times a second, onl
     float life=n(vec2(uv.x*1.4+7.,p.y*.5+t*.3));       /* thicker here, evaporated there */
     float dens=smoothstep(.42-.14*K,.86,d)*(.3+.7*smoothstep(.3,.75,life));   /* more of it when there is more */
     float c=abs(uv.x-.5)*2.;
-    float kb=clamp((K-.75)/.25,0.,1.);                 /* the burst at the arrow also reaches further in */
+    float kb=clamp((K-1.28)/.22,0.,1.);                /* the burst at the arrow (K up to 1.5) also reaches further in */
     float side=min(1.,.11+.89*smoothstep(.2-.16*kb,.92,c)+.22*kb);   /* mostly at the sides, a trace in the centre over the cards */
     vec2 dv=(uv-E)*vec2(1.,ar); float r=length(dv);    /* at the opening it comes out of the envelope (E) */
     float R0=mix(.18,1.5,D);                            /* and spreads over the screen (D: 0 -> 1 in ~5 s) */
@@ -1163,7 +1162,7 @@ function loop(fps,draw,active){       /* draws at most `fps` times a second, onl
     if(!(a>=0.)) a=0.;                                 /* a NaN from the graphics card counts as no smoke (some cards turn NaN into white) */
     a=min(a,.82);
     /* white, with a pearl-grey shade in its thickest parts: on the cream paper that is what shows its volume (31 Dec: more visible everywhere) */
-    vec3 col=mix(vec3(1.),vec3(.84,.835,.825),smoothstep(.58,.93,d));
+    vec3 col=mix(vec3(1.),vec3(.8,.795,.785),smoothstep(.5,.9,d));
     gl_FragColor=vec4(col*a,a);
   }`,{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
   if(!G){box.remove();return}

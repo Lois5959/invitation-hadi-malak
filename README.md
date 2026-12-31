@@ -30,8 +30,8 @@ Fumée blanche : une vapeur discrète qui monte lentement en s'enroulant, change
 les côtés et presque pas au centre sur les cartes (demande de la cliente du 30 déc. : « naturel et discret » ; dessinée en
 WebGL, `img/smoke-wisps.webp` n'est plus utilisé) :
 elle sort de l'enveloppe dès son ouverture (dense à la bouche de l'enveloppe, puis elle se disperse sur l'écran en
-environ 5 s, en s'éclaircissant), devient abondante au toucher de la flèche, reste stable pendant toute la lecture, surtout
-sur les côtés, puis s'estompe quand « Avec amour » arrive à l'écran ; le monogramme ne se forme qu'une fois la fumée partie.
+environ 5 s, en s'éclaircissant), devient abondante au toucher de la flèche et le reste, au même niveau, jusqu'en bas (surtout
+sur les côtés ; ses parties épaisses ont une ombre gris perle pour se voir aussi sur le crème), puis s'estompe quand « Avec amour » arrive à l'écran ; le monogramme ne se forme qu'une fois la fumée partie.
 Fond : le même papier blanc crème du début à la fin (`img/parchment.webp`, motif sans raccord de 512 px, teinte de base `#f3ebde` = 243, 235, 222, prise sur la référence de la cliente du 30 déc. ; `--bg` dans `index.html`). Si la teinte change, les images posées sur le fond (fleurs de l'ouverture, dress code) doivent être refaites sur le nouveau papier, et le dégradé de `.love` recalculé ; les images
 posées directement sur la page (fleurs de l'ouverture, code vestimentaire) ont leur fond ramené à ce papier
 (chaque pixel × papier / ancien fond), pour qu'aucun rectangle ne se voie ; la fin passe du papier au vert olive.
