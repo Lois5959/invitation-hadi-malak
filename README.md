@@ -10,8 +10,9 @@ enveloppe fermée, plus large que l'écran du téléphone comme dans la référe
 derrière (`media/op-flap.webp`, `op-body.webp`, `op-front.webp` ; à l'intérieur, les magnolias épanouis de la vidéo de
 référence, sans sa vapeur, recalés sur l'image fixe de la cliente), une lumière douce monte de la poche comme une vapeur
 (`media/mist-a.webp`, `mist-b.webp`, `mist-glow.webp`, animations CSS, environ 2,5 s), les arums poussent de derrière
-l'enveloppe et le bouquet s'épanouit à partir d'un point puis ses brins s'allongent (`op-lilies.webp`, `op-bouquet.webp`,
-découpés dans l'image « enveloppe + fleurs », fond ramené à la couleur de la page), la carte (un peu de travers, ses écritures avec elle) sort de l'enveloppe, la Basmala (en nastaliq, Noto Nastaliq Urdu, pour bien
+l'enveloppe et le bouquet s'épanouit à partir d'un point puis ses brins s'allongent (`op-lilies.webp` découpé dans l'image
+« enveloppe + fleurs », fond ramené à la couleur de la page ; `op-bouquet.webp` détouré dans la photo nette du bouquet
+envoyée par la cliente le 31 déc.), la carte (un peu de travers, ses écritures avec elle) sort de l'enveloppe, la Basmala (en nastaliq, Noto Nastaliq Urdu, pour bien
 se distinguer du verset en Amiri Quran) s'y écrit de droite à gauche, puis le verset mot à mot, de droite à gauche (chaque mot apparaît flou et beige pâle, avec un léger halo
 blanc, puis devient net dans une encre brun foncé ; les mots suivants se voient déjà, flous, comme dans le film d'origine) ; puis la référence de la sourate et la flèche.
 Texte du faire-part qui s'écrit (lettre par lettre en français, mot par mot de droite à gauche en arabe), sceau à huit
